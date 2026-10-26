@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi" data-theme="silver">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src ws://127.0.0.1:*; style-src 'self' 'unsafe-inline'">
+  <title>Phone Cast</title>
+  <link rel="stylesheet" href="../shared/glass.css">
+  <link rel="stylesheet" href="cast.css">
+</head>
+<body>
+  <div class="screen" id="screen">
+    <video id="video" playsinline autoplay muted></video>
+    <div class="wait" id="wait">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="waitText">Đang chờ hình từ điện thoại…</p>
+    </div>
+
+    <button class="grabber" id="grabber" aria-label="Tuỳ chọn" aria-expanded="false"></button>
+    <div class="menu" id="menu" role="toolbar" aria-label="Tuỳ chọn">
+      <div class="menu-row">
+        <button class="ic" id="btnPin" title="Luôn ở trên cùng" aria-pressed="false">
+          <svg viewBox="0 0 24 24" class="sk"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 14v7"/></svg>
+        </button>
+        <button class="ic" id="btnFull" title="Toàn màn hình">
+          <svg viewBox="0 0 24 24" class="sk"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button class="ic" id="btnShot" title="Chụp màn hình">
+          <svg viewBox="0 0 24 24" class="sk"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </button>
+        <button class="ic" id="btnRecord" title="Quay video" aria-pressed="false">
+          <svg viewBox="0 0 24 24" class="sk"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" class="rec-fill"/></svg>
+        </button>
+        <button class="ic" id="btnMin" title="Thu nhỏ">
+          <svg viewBox="0 0 24 24" class="sk"><path d="M6 12h12"/></svg>
+        </button>
+        <button class="ic stop" id="btnStop" title="Dừng phát">
+          <svg viewBox="0 0 24 24" class="sk"><path d="M7 7l10 10M17 7L7 17"/></svg>
+        </button>
+      </div>
+      <div class="menu-stats mono" id="stats"></div>
+    </div>
+
+    <!-- Resize handles: the window keeps the phone's aspect ratio -->
+    <div class="edge n" data-edge="n"></div>
+    <div class="edge s" data-edge="s"></div>
+    <div class="edge e" data-edge="e"></div>
+    <div class="edge w" data-edge="w"></div>
+    <div class="edge ne" data-edge="ne"></div>
+    <div class="edge nw" data-edge="nw"></div>
+    <div class="edge se" data-edge="se"></div>
+    <div class="edge sw" data-edge="sw"></div>
+  </div>
+
+  <script src="../shared/state.js"></script>
+  <script src="../shared/client.js"></script>
+  <script src="../shared/rtc.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script src="cast.js"></script>
+</body>
+</html>

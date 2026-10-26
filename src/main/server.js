@@ -5,6 +5,9 @@
 //    so the PC window and the iPhone always show the same thing.
 //  - Relays WebRTC signaling between the PC window and the iPhone.
 //  - Forwards binary JPEG frames (fallback transport) and their ACKs.
+//
+// The role "cast" is the PC's separate cast window: in mirror mode it receives the phone's
+// stream, so the phone's signals addressed to "pc" go to it.
 
 const http = require("node:http");
 const fs = require("node:fs");
@@ -38,6 +41,7 @@ class HandshakeServer extends EventEmitter {
     this.state.pc.token = token || crypto.randomBytes(4).toString("hex");
     this.clients = new Map(); // id -> { ws, role, name, model, ip }
     this.statsTimer = null;
+    this.castQueue = []; // mirror signals that arrived before the cast window connected
   }
 
   async start() {
@@ -177,6 +181,11 @@ class HandshakeServer extends EventEmitter {
       const old = this.pcClient();
       if (old && old !== client) old.ws.close(4000, "replaced");
       client.role = "pc";
+    } else if (msg.role === "cast") {
+      if (!isLocal) return client.ws.close(4003, "cast role is local only");
+      const old = this.castClient();
+      if (old && old !== client) old.ws.close(4000, "replaced");
+      client.role = "cast";
     } else if (msg.role === "ios") {
       if (msg.token !== this.state.pc.token) return client.ws.close(4001, "bad token");
       client.role = "ios";
@@ -191,6 +200,7 @@ class HandshakeServer extends EventEmitter {
       return client.ws.close(4002, "unknown role");
     }
     this.sendTo(client, { t: "welcome", id: client.id, state: this.state });
+    if (client.role === "cast") for (const m of this.castQueue.splice(0)) this.sendTo(client, m);
     this.syncDevices();
     this.emit("client", client);
   }
@@ -220,6 +230,7 @@ class HandshakeServer extends EventEmitter {
       error: null,
     };
     this.state.stats = { fps: 0, kbps: 0, rttMs: 0, width: 0, height: 0 };
+    this.castQueue = [];
     this.broadcastState();
   }
 
@@ -250,9 +261,17 @@ class HandshakeServer extends EventEmitter {
   }
 
   onSignal(client, msg) {
+    const out = { t: "signal", from: client.role === "pc" || client.role === "cast" ? "pc" : client.id, data: msg.data };
+    if (msg.to === "pc" && this.state.session.mode === "mirror") {
+      // The phone sends its offer right away; hold it until the cast window has connected
+      const cast = this.castClient();
+      if (cast) this.sendTo(cast, out);
+      else if (this.castQueue.length < 200) this.castQueue.push(out);
+      return;
+    }
     const target = msg.to === "pc" ? this.pcClient() : this.clients.get(msg.to);
     if (!target) return;
-    this.sendTo(target, { t: "signal", from: client.role === "pc" ? "pc" : client.id, data: msg.data });
+    this.sendTo(target, out);
   }
 
   onBinary(client, data) {
@@ -266,6 +285,7 @@ class HandshakeServer extends EventEmitter {
     this.clients.delete(client.id);
     if (client.role === "ios" && this.state.session.deviceId === client.id) this.endSession(null);
     else if (client.role === "pc" && this.state.session.mode) this.endSession(null);
+    else if (client.role === "cast" && this.state.session.mode === "mirror" && !this.castClient()) this.endSession("Đã dừng");
     this.syncDevices();
     this.emit("client-left", client);
   }
@@ -281,6 +301,7 @@ class HandshakeServer extends EventEmitter {
       error: reason && reason !== "Đã dừng" ? reason : null,
     };
     this.state.stats = { fps: 0, kbps: 0, rttMs: 0, width: 0, height: 0 };
+    this.castQueue = [];
     this.broadcastState();
   }
 
@@ -288,6 +309,11 @@ class HandshakeServer extends EventEmitter {
 
   pcClient() {
     for (const c of this.clients.values()) if (c.role === "pc") return c;
+    return null;
+  }
+
+  castClient() {
+    for (const c of this.clients.values()) if (c.role === "cast") return c;
     return null;
   }
 

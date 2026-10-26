@@ -1,5 +1,6 @@
 // Electron main process: window, hub server, display enumeration, screen-capture source
-// selection and touch-to-mouse injection.
+// selection, touch-to-mouse injection and the cast window that shows the phone's screen in
+// mirror mode.
 
 const { app, BrowserWindow, ipcMain, screen, session, desktopCapturer, shell } = require("electron");
 const path = require("node:path");
@@ -31,6 +32,7 @@ const ICON = path.join(__dirname, "..", "..", "assets", process.platform === "wi
 app.setAppUserModelId("Handshake.PC");
 
 let win = null;
+let castWin = null;
 let server = null;
 let pendingDisplayId = null;
 const input = new InputInjector();
@@ -216,6 +218,111 @@ function openAuxWindow(url, opts) {
   return w;
 }
 
+// ------------------------------------------------------------------ cast window (phone -> PC)
+
+// Only the phone's screen: frameless, transparent around the rounded corners, shaped to the
+// stream's aspect ratio. It opens with a mirror session and closes when the session ends.
+function syncCastWindow(st) {
+  if (st.session.mode === "mirror" && !castWin) openCastWindow();
+  else if (st.session.mode !== "mirror" && castWin) castWin.close();
+}
+
+// Width / height of the phone's screen, from what it reported on connecting. A browser on a
+// computer ("web") reports the computer's screen, so it gets a typical phone shape instead.
+function phoneRatio() {
+  const device = server.state.devices.find((d) => d.id === server.state.session.deviceId);
+  const sc = device?.caps?.screen;
+  if (!sc || !(sc.w > 0 && sc.h > 0) || !["ios", "android"].includes(device.platform)) return 9 / 19.5;
+  return sc.w / sc.h;
+}
+
+function openCastWindow() {
+  const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  const r = phoneRatio();
+  // Portrait: 78% of the screen height; landscape: as wide as fits within 90% / 78%
+  let height = area.height * 0.78;
+  let width = height * r;
+  if (width > area.width * 0.9) (width = area.width * 0.9), (height = width / r);
+  width = Math.round(width);
+  height = Math.round(height);
+  if (VERBOSE) console.log("[cast] open", `${width}x${height}`, "ratio", r.toFixed(3));
+  castWin = new BrowserWindow({
+    x: Math.round(area.x + (area.width - width) / 2),
+    y: Math.round(area.y + (area.height - height) / 2),
+    width,
+    height,
+    title: "Phone Cast",
+    icon: ICON,
+    frame: false,
+    transparent: true,
+    backgroundColor: "#00000000",
+    hasShadow: false,
+    // Resizing is done by the page (aspect ratio kept), so Windows' own edges stay off
+    resizable: false,
+    maximizable: false,
+    fullscreenable: true,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+    },
+  });
+  // Its own taskbar button, not grouped under the Handshake window
+  if (process.platform === "win32") castWin.setAppDetails({ appId: "Handshake.PhoneCast", appIconPath: ICON, relaunchDisplayName: "Phone Cast" });
+  castWin.loadFile(path.join(__dirname, "..", "renderer", "cast.html"));
+  castWin.webContents.on("console-message", (e) => {
+    if (VERBOSE || e.level === "warning" || e.level === "error") console.log(`[cast:${e.level}] ${e.message}`);
+  });
+  castWin.on("closed", () => {
+    castWin = null;
+    // Closed by the user (Alt+F4, taskbar): stop the phone streaming as well
+    if (server.state.session.mode === "mirror") server.endSession("Đã dừng");
+  });
+}
+
+const CAST_MIN = 220; // shortest side, px
+let castDrag = null; // { edge, bounds } while an edge is being dragged
+
+// Fits the window to the stream (w x h): keeps the long side and the centre, stays on screen
+function castFit(w, h) {
+  if (!castWin || !(w > 0 && h > 0)) return;
+  const b = castWin.getBounds();
+  const area = screen.getDisplayMatching(b).workArea;
+  const r = w / h;
+  // Already this shape (the video fires resize more than once): don't creep by rounding
+  if (Math.abs(b.width - b.height * r) <= 1.5) return;
+  let long = Math.max(b.width, b.height);
+  long = Math.min(long, r >= 1 ? area.width * 0.9 : area.height * 0.92);
+  let width = r >= 1 ? long : long * r;
+  let height = r >= 1 ? long / r : long;
+  if (r >= 1 && height > area.height * 0.92) (height = area.height * 0.92), (width = height * r);
+  const cx = b.x + b.width / 2;
+  const cy = b.y + b.height / 2;
+  const x = Math.min(Math.max(area.x, cx - width / 2), area.x + area.width - width);
+  const y = Math.min(Math.max(area.y, cy - height / 2), area.y + area.height - height);
+  castWin.setBounds({ x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
+  if (VERBOSE) console.log("[cast] fit", `${w}x${h}`, "->", `${Math.round(width)}x${Math.round(height)}`);
+}
+
+// Drag from the page, dx/dy since it started: "move" shifts the window, an edge resizes it with
+// the aspect ratio of the start bounds kept and the opposite edge (or corner) staying put.
+function castResize(edge, dx, dy) {
+  if (!castWin || !castDrag) return;
+  const b = castDrag.bounds;
+  if (edge === "move") return castWin.setBounds({ ...b, x: Math.round(b.x + dx), y: Math.round(b.y + dy) });
+  const r = b.width / b.height;
+  const sx = edge.includes("e") ? dx : edge.includes("w") ? -dx : 0;
+  const sy = edge.includes("s") ? dy : edge.includes("n") ? -dy : 0;
+  // Corners follow whichever axis moved more; plain edges follow their own axis
+  let width = Math.abs(sx) >= Math.abs(sy * r) ? b.width + sx : (b.height + sy) * r;
+  width = Math.max(width, r >= 1 ? CAST_MIN * r : CAST_MIN);
+  const height = width / r;
+  const x = edge.includes("w") ? b.x + b.width - width : edge === "n" || edge === "s" ? b.x + (b.width - width) / 2 : b.x;
+  const y = edge.includes("n") ? b.y + b.height - height : edge === "e" || edge === "w" ? b.y + (b.height - height) / 2 : b.y;
+  castWin.setBounds({ x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
+}
+
 // ------------------------------------------------------------------ app lifecycle
 
 // Pairing token survives restarts so an iPhone added to the Home Screen reconnects on its own
@@ -248,6 +355,7 @@ app.whenReady().then(async () => {
   }
   let saveTimer = null;
   server.on("state", (st) => {
+    syncCastWindow(st);
     if (JSON.stringify(st.settings) === JSON.stringify(config.settings)) return;
     config.settings = { ...st.settings };
     clearTimeout(saveTimer);
@@ -313,6 +421,25 @@ app.whenReady().then(async () => {
       title: "Xem thử phía iPhone",
     });
   });
+  ipcMain.handle("hs:cast-show", () => {
+    if (!castWin) return false;
+    if (castWin.isMinimized()) castWin.restore();
+    castWin.focus();
+    return true;
+  });
+  ipcMain.handle("hs:cast-fit", (_e, w, h) => castFit(Number(w), Number(h)));
+  ipcMain.handle("hs:cast-resize", (_e, phase, edge, dx, dy) => {
+    if (!castWin || !/^(move|n|s|e|w|ne|nw|se|sw)$/.test(edge)) return;
+    if (phase === "start") castDrag = { edge, bounds: castWin.getBounds() };
+    else if (phase === "move") castResize(edge, Number(dx) || 0, Number(dy) || 0);
+    else castDrag = null;
+  });
+  ipcMain.handle("hs:cast-pin", (_e, on) => {
+    if (!castWin) return false;
+    castWin.setAlwaysOnTop(!!on, "floating");
+    return castWin.isAlwaysOnTop();
+  });
+  ipcMain.handle("hs:cast-minimize", () => castWin?.minimize());
   ipcMain.handle("hs:save-screenshot", (_e, dataUrl) => {
     const dir = path.join(app.getPath("pictures"), "Handshake");
     fs.mkdirSync(dir, { recursive: true });

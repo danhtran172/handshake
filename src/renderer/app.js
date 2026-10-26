@@ -1,6 +1,7 @@
 // PC window. Renders everything from the synced state and runs the media side:
 //   display mode: capture a PC display and send it to the iPhone (WebRTC, JPEG fallback)
-//   mirror mode:  receive the iPhone's stream and show it in the phone frame
+//   mirror mode:  the phone's stream is received and shown by the separate cast window (cast.js);
+//                 this page only starts/stops it
 
 const { el, settingsPanel, changedSettings, toast, applyTone, sessionPill, formatStats } = HandshakeUI;
 const { QUALITY } = HandshakeState;
@@ -172,10 +173,13 @@ function renderMirrorPage() {
   const active = state.session.mode === "mirror";
   $("btnMirrorStart").disabled = !selectedDevice || !!state.session.mode;
   $("btnMirrorStop").hidden = !active;
+  $("btnCastShow").hidden = !active;
   $("mirrorStats").textContent = active ? formatStats(state.stats, state.session.transport) : "";
   const device = state.devices.find((d) => d.id === (active ? state.session.deviceId : selectedDevice));
-  $("mirrorEmpty").querySelector(".faint").textContent =
-    device && !device.caps?.captureStream
+  $("mirrorEmptyTitle").textContent = active ? (state.session.status === "live" ? "Đang phát" : "Đang kết nối…") : "Chưa có hình";
+  $("mirrorEmpty").querySelector(".faint").textContent = active
+    ? `${device?.name || "Điện thoại"} hiện trong cửa sổ riêng`
+    : device && !device.caps?.captureStream
       ? "Safari của iPhone này chưa hỗ trợ phát demo"
       : "Trên iPhone chọn “Phát lên PC”, hoặc bấm “Yêu cầu iPhone phát”";
 }
@@ -208,6 +212,7 @@ $("btnDisplayStart").addEventListener("click", () => startSession("display"));
 $("btnDisplayStop").addEventListener("click", stopSession);
 $("btnMirrorStart").addEventListener("click", () => startSession("mirror"));
 $("btnMirrorStop").addEventListener("click", stopSession);
+$("btnCastShow").addEventListener("click", () => hs.castShow());
 for (const b of document.querySelectorAll(".mode-card")) {
   b.addEventListener("click", () => (state.devices.length > 1 ? go(b.dataset.mode) : startSession(b.dataset.mode)));
 }
@@ -221,8 +226,6 @@ const media = {
   jpeg: null,
   statsTimer: null,
   fallbackTimer: null,
-  pendingSignals: [],
-  recorder: null,
 };
 
 function stopMedia() {
@@ -231,35 +234,26 @@ function stopMedia() {
   media.jpeg?.stop();
   media.peer?.close();
   media.stream?.getTracks().forEach((t) => t.stop());
-  if (media.recorder?.state === "recording") media.recorder.stop();
-  Object.assign(media, { key: null, stream: null, peer: null, jpeg: null, statsTimer: null, fallbackTimer: null, pendingSignals: [] });
-  for (const id of ["displayPreview", "mirrorVideo"]) $(id).srcObject = null;
+  Object.assign(media, { key: null, stream: null, peer: null, jpeg: null, statsTimer: null, fallbackTimer: null });
+  $("displayPreview").srcObject = null;
   $("displayPreview").closest(".phone-frame").classList.remove("has-video");
-  $("mirrorFrame").classList.remove("has-video");
 }
 
 function syncMedia() {
   const s = state.session;
-  if (!s.mode) {
+  // Mirror mode runs in the cast window (cast.js)
+  if (s.mode !== "display") {
     if (media.key) stopMedia();
     return;
   }
-  if (s.mode === "display") {
-    const key = `display:${s.deviceId}:${s.displayId}:${state.settings.transport}`;
-    if (media.key !== key) {
-      stopMedia();
-      media.key = key;
-      startDisplay().catch((err) => fail(err));
-    } else if (media.peer) {
-      const q = QUALITY[state.settings.quality];
-      media.peer.setLimits({ kbps: q.kbps, fps: state.settings.fps });
-    }
-  } else if (s.mode === "mirror") {
-    const key = `mirror:${s.deviceId}`;
-    if (media.key !== key) {
-      stopMedia();
-      media.key = key;
-    }
+  const key = `display:${s.deviceId}:${s.displayId}:${state.settings.transport}`;
+  if (media.key !== key) {
+    stopMedia();
+    media.key = key;
+    startDisplay().catch((err) => fail(err));
+  } else if (media.peer) {
+    const q = QUALITY[state.settings.quality];
+    media.peer.setLimits({ kbps: q.kbps, fps: state.settings.fps });
   }
 }
 
@@ -387,40 +381,11 @@ function startJpeg(stream, deviceId) {
   };
 }
 
-// ---- mirror mode: iPhone -> PC (iPhone sends the offer)
-
+// Display mode answers from the phone; mirror-mode signals go to the cast window
 async function onSignal(msg) {
   const s = state?.session;
-  if (!s?.mode || msg.from !== s.deviceId) return;
-  if (s.mode === "display") {
-    return media.peer?.handleSignal(msg.data);
-  }
-  if (s.mode !== "mirror") return;
-  if (!media.peer) {
-    if (!msg.data.sdp) {
-      media.pendingSignals.push(msg.data);
-      return;
-    }
-    const video = $("mirrorVideo");
-    media.peer = new HandshakeRTC.Peer({
-      signal: (data) => client.signal(s.deviceId, data),
-      onTrack: (stream) => {
-        media.stream = stream;
-        video.srcObject = stream;
-        $("mirrorFrame").classList.add("has-video");
-      },
-      onState: (st) => {
-        if (st === "connected") client.send({ t: "session.status", status: "live", transport: "webrtc" });
-        if (st === "failed") fail(new Error("Không nhận được hình từ iPhone"));
-      },
-    });
-    media.statsTimer = setInterval(async () => {
-      const st = await media.peer?.stats();
-      if (st) client.send({ t: "stats", ...st });
-    }, 1000);
-  }
-  await media.peer.handleSignal(msg.data);
-  for (const d of media.pendingSignals.splice(0)) await media.peer.handleSignal(d);
+  if (s?.mode !== "display" || msg.from !== s.deviceId) return;
+  return media.peer?.handleSignal(msg.data);
 }
 
 // Shape the phone frame after the video it shows (orientation + exact aspect ratio, 12px bezel)
@@ -435,48 +400,7 @@ function fitFrame(video, frame) {
   const ratio = r > 1 ? box.width / ((box.width - bezel) / r + bezel) : ((box.height - bezel) * r + bezel) / box.height;
   frame.style.setProperty("--ratio", String(ratio));
 }
-for (const id of ["mirrorVideo", "displayPreview"]) {
-  $(id).addEventListener("resize", (e) => fitFrame(e.target, e.target.closest(".phone-frame")));
-}
-
-$("btnRotate").addEventListener("click", () => {
-  const frame = $("mirrorFrame");
-  frame.style.removeProperty("--ratio");
-  frame.classList.toggle("landscape");
-});
-$("btnFull").addEventListener("click", () => $("mirrorFrame").requestFullscreen?.());
-$("btnShot").addEventListener("click", async () => {
-  const v = $("mirrorVideo");
-  if (!v.videoWidth) return toast("Chưa có hình để chụp");
-  const c = document.createElement("canvas");
-  c.width = v.videoWidth;
-  c.height = v.videoHeight;
-  c.getContext("2d").drawImage(v, 0, 0);
-  const file = await hs.saveScreenshot(c.toDataURL("image/png"));
-  toast("Đã lưu " + file.split(/[\\/]/).pop());
-});
-$("btnRecord").addEventListener("click", () => {
-  const btn = $("btnRecord");
-  if (media.recorder?.state === "recording") {
-    media.recorder.stop();
-    return;
-  }
-  if (!media.stream) return toast("Chưa có hình để quay");
-  const chunks = [];
-  const rec = new MediaRecorder(media.stream, { mimeType: "video/webm;codecs=vp9" });
-  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  rec.onstop = () => {
-    btn.textContent = "Quay video";
-    const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
-    const a = el("a", { href: url, download: `iphone-${Date.now()}.webm` });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    toast("Đã lưu video");
-  };
-  rec.start(1000);
-  media.recorder = rec;
-  btn.innerHTML = '<span class="rec-dot">●</span> Dừng quay';
-});
+$("displayPreview").addEventListener("resize", (e) => fitFrame(e.target, e.target.closest(".phone-frame")));
 
 // ------------------------------------------------------------------ boot
 

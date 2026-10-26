@@ -169,18 +169,15 @@
           </div>
           <div class="stage">
             <div class="phone-frame" id="mirrorFrame">
-              <video id="mirrorVideo" playsinline autoplay></video>
               <div class="empty" id="mirrorEmpty">
-                <p class="serif">Chưa có hình</p>
+                <p class="serif" id="mirrorEmptyTitle">Chưa có hình</p>
                 <p class="faint">Trên iPhone chọn “Phát lên PC”</p>
               </div>
             </div>
           </div>
+          <p class="faint center-text">Màn hình điện thoại hiện trong một cửa sổ riêng. Bấm thanh nhỏ phía trên cửa sổ đó để chụp, quay, ghim hoặc dừng.</p>
           <div class="actions center">
-            <button class="btn small" id="btnRotate">Xoay</button>
-            <button class="btn small" id="btnShot">Chụp màn hình</button>
-            <button class="btn small" id="btnRecord">Quay video</button>
-            <button class="btn small" id="btnFull">Toàn màn hình</button>
+            <button class="btn small" id="btnCastShow" hidden>Hiện cửa sổ</button>
             <button class="btn small danger" id="btnMirrorStop" hidden>Dừng</button>
           </div>
         </div>
