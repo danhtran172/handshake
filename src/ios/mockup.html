@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="vi" data-tone="cream">
+<html lang="vi" data-theme="silver">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Handshake – Mockup iOS</title>
-  <link rel="stylesheet" href="../shared/paper.css">
+  <link rel="stylesheet" href="../shared/glass.css">
   <link rel="stylesheet" href="ios.css">
   <style>
     body { min-height: 100vh; overflow-x: auto; -webkit-user-select: auto; user-select: auto; }
@@ -20,90 +20,94 @@
     .shot-label .num {
       width: 28px; height: 28px; flex: none;
       display: inline-flex; align-items: center; justify-content: center;
-      border: 1.5px solid var(--ink); border-radius: 50%;
-      font-family: var(--serif); background: var(--mark);
+      font: 700 14px/1 var(--font-display); color: var(--metal-ink);
+      border: 1.5px solid transparent; border-radius: 50%;
+      background: var(--metal-face) padding-box, var(--metal) border-box;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
     }
     .shot-label h2 { font-size: 19px; }
-    .shot-note { max-width: 300px; font-size: 13px; color: var(--ink-2); }
+    .shot-note { max-width: 300px; font-size: 13px; color: var(--text-2); }
     .shot-note b { font-weight: 600; }
 
-    /* iPhone frame, rendered at 390x844 and scaled */
+    /* iPhone with a titanium band, rendered at 390x844 and scaled */
     .scale { --s: .72; width: calc(390px * var(--s)); height: calc(844px * var(--s)); }
     .scale.land { width: calc(844px * var(--s)); height: calc(390px * var(--s)); }
     .device {
       width: 390px; height: 844px;
       transform: scale(var(--s)); transform-origin: 0 0;
-      padding: 13px;
-      border: 2.5px solid var(--ink);
-      border-radius: 60px 57px 61px 58px / 58px 61px 57px 60px;
-      background: var(--paper-2);
-      box-shadow: 4px 6px 0 #2a272326;
+      padding: 11px;
+      border: 4px solid transparent;
+      border-radius: 62px;
+      background: linear-gradient(#0b0c0f, #0b0c0f) padding-box, var(--metal-edge) border-box;
+      box-shadow: var(--shadow-lift);
       position: relative;
     }
     .land .device { width: 844px; height: 390px; }
     .scr {
       position: relative; width: 100%; height: 100%; overflow: hidden;
-      border-radius: 46px; background: var(--paper); background-image: var(--grain);
-      border: 1.5px solid var(--ink);
+      border-radius: 49px; background: var(--wallpaper), var(--bg);
     }
-    .island { position: absolute; top: 11px; left: 50%; width: 118px; height: 34px; margin-left: -59px; border-radius: 20px; background: var(--ink); z-index: 5; }
+    .island { position: absolute; top: 11px; left: 50%; width: 118px; height: 34px; margin-left: -59px; border-radius: 20px; background: #000; z-index: 5; }
     .land .island { top: 50%; left: 11px; width: 34px; height: 118px; margin: -59px 0 0 0; }
-    .sbar { display: flex; justify-content: space-between; align-items: center; padding: 18px 30px 0 34px; height: 54px; font: 600 16px/1 var(--body); }
+    .sbar { display: flex; justify-content: space-between; align-items: center; padding: 18px 30px 0 34px; height: 54px; font: 600 16px/1 var(--font-text); }
     .sbar .icons { display: flex; gap: 6px; align-items: center; }
     .sbar svg { width: 18px; height: 12px; }
     .scr .screen { padding: 8px 16px 20px; max-width: none; gap: 14px; }
-    .home-ind { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--ink); opacity: .8; }
+    .home-ind { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--text); opacity: .8; }
 
-    /* screen 1 — discover */
+    /* screen 1 - discover */
     .radar { position: relative; height: 210px; display: flex; align-items: center; justify-content: center; }
-    .radar i { position: absolute; border: 1.5px dashed var(--ink-3); border-radius: 50%; }
+    .radar i { position: absolute; border-radius: 50%; background: var(--glass-thin); box-shadow: inset 0 0 0 1px var(--sep), inset 0 1px 0 var(--hi); }
     .radar i:nth-child(1) { width: 90px; height: 90px; }
     .radar i:nth-child(2) { width: 160px; height: 160px; }
-    .radar i:nth-child(3) { width: 230px; height: 230px; border-style: dotted; }
+    .radar i:nth-child(3) { width: 230px; height: 230px; }
     .radar svg { width: 64px; height: 64px; position: relative; }
 
-    /* screen 3 — secondary display (landscape) */
-    .desk { position: absolute; inset: 0; background: #e7ddc8; background-image: var(--grain); }
+    /* screen 3 - secondary display (landscape) */
+    .desk { position: absolute; inset: 0; background: var(--wallpaper), var(--bg); }
     .desk .win {
-      position: absolute; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 8px;
-      box-shadow: var(--shadow);
+      position: absolute; background: var(--glass-strong); border-radius: 12px;
+      -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--sep);
     }
-    .desk .win header { height: 26px; border-bottom: 1.5px solid var(--ink); display: flex; align-items: center; gap: 5px; padding: 0 10px; font: 13px var(--serif); }
-    .desk .win header i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink); }
+    .desk .win header { height: 28px; border-bottom: 1px solid var(--sep); display: flex; align-items: center; gap: 6px; padding: 0 10px; font: 600 12.5px var(--font-text); }
+    .desk .win header i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+    .desk .win header i + i { background: #febc2e; }
+    .desk .win header i + i + i { background: #28c840; }
     .desk .lines { padding: 10px 12px; }
-    .desk .lines span { display: block; height: 7px; margin: 8px 0; border-radius: 4px; background: var(--line); }
-    .desk .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; border-top: 1.5px solid var(--ink); background: var(--paper-2); display: flex; align-items: center; justify-content: center; gap: 12px; }
-    .desk .taskbar b { width: 20px; height: 20px; border: 1.5px solid var(--ink); border-radius: 5px; background: var(--paper); }
+    .desk .lines span { display: block; height: 7px; margin: 8px 0; border-radius: 4px; background: var(--fill-2); }
+    .desk .taskbar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); height: 40px; padding: 0 14px; border-radius: 16px; background: var(--glass-strong); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: var(--shadow), inset 0 1px 0 var(--hi); display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .desk .taskbar b { width: 24px; height: 24px; border-radius: 7px; background: var(--fill-2); }
     .desk .cursor { position: absolute; width: 18px; height: 22px; }
     .touch-ring { position: absolute; width: 46px; height: 46px; border: 2px solid var(--accent); border-radius: 50%; background: var(--accent-soft); }
-    .mock-toolbar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%) rotate(-.6deg); display: flex; gap: 8px; align-items: center; padding: 7px 9px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--r-sketch); box-shadow: var(--shadow-lift); white-space: nowrap; }
+    .mock-toolbar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 6px 10px 6px 6px; background: var(--glass-strong); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); border-radius: 999px; box-shadow: var(--shadow-lift), inset 0 1px 0 var(--hi); white-space: nowrap; }
 
-    /* screen 4 — ReplayKit */
-    .sheet-dim { position: absolute; inset: 0; background: #2a272366; }
+    /* screen 4 - ReplayKit */
+    .sheet-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); }
     .sheet {
       position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 22px 20px 26px;
-      background: var(--paper); background-image: var(--grain);
-      border: 1.5px solid var(--ink); border-radius: 34px 30px 36px 32px;
+      background: var(--glass-strong); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8);
+      border-radius: 40px; box-shadow: var(--shadow-lift), inset 0 1px 0 var(--hi);
       display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
     }
-    .rec-btn { width: 74px; height: 74px; border-radius: 50%; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; background: var(--paper); }
+    .rec-btn { width: 74px; height: 74px; border-radius: 50%; border: 3px solid transparent; display: flex; align-items: center; justify-content: center; background: linear-gradient(var(--glass-solid), var(--glass-solid)) padding-box, var(--metal) border-box; box-shadow: var(--shadow); }
     .rec-btn i { width: 54px; height: 54px; border-radius: 50%; background: var(--bad); }
-    .app-pick { width: 100%; display: flex; flex-direction: column; border: 1.5px solid var(--ink); border-radius: 14px; overflow: hidden; }
-    .app-pick div { display: flex; justify-content: space-between; padding: 11px 14px; border-bottom: 1.5px dashed var(--line); font-family: var(--serif); }
+    .app-pick { width: 100%; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--fill); }
+    .app-pick div { display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--sep); font-weight: 600; }
     .app-pick div:last-child { border-bottom: 0; }
 
-    /* screen 6 — live activity */
+    /* screen 6 - live activity */
     .lockscreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 90px; gap: 6px; }
-    .lockscreen .clock { font: 300 82px/1 var(--body); letter-spacing: -2px; }
-    .island.wide { width: 250px; margin-left: -125px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: #f5efe1; font: 600 12px var(--body); }
-    .island.wide .rd { width: 9px; height: 9px; border-radius: 50%; background: #ff5b4f; animation: pulse 1.4s infinite; }
+    .lockscreen .clock { font: 200 86px/1 var(--font-display); letter-spacing: -2px; }
+    .island.wide { width: 250px; margin-left: -125px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: #fff; font: 600 12px var(--font-text); }
+    .island.wide .rd { width: 9px; height: 9px; border-radius: 50%; background: #ff453a; box-shadow: 0 0 6px #ff453a; animation: pulse 1.4s infinite; }
     .activity { position: absolute; left: 14px; right: 14px; bottom: 120px; }
 
     /* annotations */
     .note {
       position: relative; margin-top: 4px; padding: 10px 12px;
-      font: italic 15px/1.35 var(--serif-text); color: var(--accent);
-      border-left: 2px dashed var(--accent);
+      font: italic 15px/1.35 var(--font-text); color: var(--accent);
+      border-left: 2px solid var(--accent);
     }
     .legend { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(240px, 1fr)); gap: 20px; }
   </style>
@@ -112,15 +116,15 @@
 <div class="board">
   <div class="board-head">
     <div>
-      <h1><span class="underline">Handshake cho iPhone</span> · mockup app native</h1>
-      <p class="muted">Cùng hệ thiết kế “giấy” với bản PC và bản web. Các mục cài đặt là <span class="mark">cùng một state</span>: đổi ở iPhone thì PC đổi theo và ngược lại. Màn hình 3 và 4 là hai tính năng chính.</p>
+      <h1><span class="metal-text">Handshake cho iPhone</span> · mockup app native</h1>
+      <p class="muted">Cùng hệ thiết kế kính (viền kim loại cắt kim cương) với bản PC và bản web. Các mục cài đặt là <span class="mark">cùng một state</span>: đổi ở iPhone thì PC đổi theo và ngược lại. Màn hình 3 và 4 là hai tính năng chính.</p>
     </div>
     <div class="tone-switch">
-      <span class="faint">Màu giấy</span>
+      <span class="faint">Giao diện</span>
       <div class="seg" id="toneSeg">
-        <button type="button" data-tone="cream" aria-pressed="true">Kem</button>
-        <button type="button" data-tone="white" aria-pressed="false">Trắng</button>
-        <button type="button" data-tone="kraft" aria-pressed="false">Kraft</button>
+        <button type="button" data-theme="silver" aria-pressed="true">Bạc</button>
+        <button type="button" data-theme="champagne" aria-pressed="false">Champagne</button>
+        <button type="button" data-theme="titanium" aria-pressed="false">Titan</button>
       </div>
     </div>
   </div>
@@ -197,10 +201,10 @@
         <div class="island"></div>
         <div class="desk">
           <div class="win" style="left:90px;top:40px;width:330px;height:220px"><header><i></i><i></i><i></i>&nbsp;Ghi chú.txt</header><div class="lines"><span style="width:80%"></span><span style="width:62%"></span><span style="width:90%"></span><span style="width:45%"></span><span style="width:70%"></span></div></div>
-          <div class="win" style="left:440px;top:70px;width:300px;height:200px"><header><i></i><i></i><i></i>&nbsp;Trình duyệt</header><div class="lines"><span style="width:96%;height:60px;background:var(--mark-soft)"></span><span style="width:70%"></span><span style="width:52%"></span></div></div>
-          <svg class="cursor" style="left:560px;top:200px" viewBox="0 0 18 22"><path d="M2 2l13 11-6 1 3 6-3 1-3-6-4 4z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <div class="win" style="left:440px;top:70px;width:300px;height:200px"><header><i></i><i></i><i></i>&nbsp;Trình duyệt</header><div class="lines"><span style="width:96%;height:60px;background:var(--accent-soft)"></span><span style="width:70%"></span><span style="width:52%"></span></div></div>
+          <svg class="cursor" style="left:560px;top:200px" viewBox="0 0 18 22"><path d="M2 2l13 11-6 1 3 6-3 1-3-6-4 4z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <div class="touch-ring" style="left:545px;top:185px"></div>
-          <div class="taskbar"><b></b><b></b><b style="background:var(--mark)"></b><b></b></div>
+          <div class="taskbar"><b></b><b></b><b style="background:var(--accent)"></b><b></b></div>
         </div>
         <div class="mock-toolbar">
           <button class="btn small">Thoát</button>
@@ -254,7 +258,7 @@
         </div>
         <div class="home-ind"></div>
       </div></div></div>
-      <p class="shot-note">Khối trên được dựng bằng chính <span class="mono">HandshakeUI.settingsPanel</span> của bản web, nên nhãn và thứ tự luôn khớp với PC. Mục vừa được đổi từ PC sẽ nháy vàng.</p>
+      <p class="shot-note">Khối trên được dựng bằng chính <span class="mono">HandshakeUI.settingsPanel</span> của bản web, nên nhãn và thứ tự luôn khớp với PC. Mục vừa được đổi từ PC sẽ sáng lên.</p>
     </div>
 
     <!-- ============================================================ 6 LIVE ACTIVITY -->
@@ -294,18 +298,18 @@
     const key = path.split(".")[1];
     settings[key] = value;
     panel.update(settings, [key]);
-    if (key === "paperTone") setTone(value);
+    if (key === "theme") setTheme(value);
   });
   const settings = HandshakeState.defaultSettings();
   panel.update(settings);
 
-  function setTone(tone) {
-    document.documentElement.dataset.tone = tone;
-    settings.paperTone = tone;
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    settings.theme = theme;
     panel.update(settings);
-    for (const b of document.querySelectorAll("#toneSeg button")) b.setAttribute("aria-pressed", String(b.dataset.tone === tone));
+    for (const b of document.querySelectorAll("#toneSeg button")) b.setAttribute("aria-pressed", String(b.dataset.theme === theme));
   }
-  for (const b of document.querySelectorAll("#toneSeg button")) b.addEventListener("click", () => setTone(b.dataset.tone));
+  for (const b of document.querySelectorAll("#toneSeg button")) b.addEventListener("click", () => setTheme(b.dataset.theme));
 </script>
 </body>
 </html>

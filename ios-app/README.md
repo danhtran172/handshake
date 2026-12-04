@@ -17,13 +17,14 @@ ios-app/
   Shared/                  dùng chung cho app và extension
     Wire.swift             giao thức Handshake v1 (giống engine/HsEngine/Net/Protocol.cs), đồng bộ đồng hồ
     MessageChannel.swift   khung message trên NWConnection (TCP, no-delay), đếm khung video đang chờ gửi
+    UsbListener.swift      nghe kết nối PC gửi tới qua cáp USB (usbmux), chỉ trên loopback
     AnnexB.swift           Annex-B ⇄ AVCC/HVCC, tạo CMVideoFormatDescription từ SPS/PPS(/VPS)
   Handshake/               app chính (SwiftUI)
-    HandshakeApp.swift     màn hình chính kiểu "giấy", trình xem toàn màn hình, nút phát ReplayKit
+    HandshakeApp.swift     màn hình chính kiểu kính, trình xem toàn màn hình, nút phát ReplayKit
     Discovery.swift        tìm PC qua Bonjour
     StreamSession.swift    nhận video, giải mã phần cứng (AVSampleBufferDisplayLayer), ping 100 ms, tự nối lại
     VideoView.swift        lớp hiển thị và chạm → chuột PC
-    Paper.swift            màu và kiểu chữ lấy từ src/shared/paper.css
+    Glass.swift            màu, kính mờ, viền kim loại lấy từ src/shared/glass.css
   HandshakeBroadcast/      Broadcast Upload Extension
     SampleHandler.swift    tìm PC, gửi Hello/Config/Video, trả lời ping, nhận KeyRequest
     VideoEncoder.swift     VideoToolbox H.264: low-latency rate control, real time, không B-frame
@@ -74,7 +75,11 @@ Giới hạn khi dùng Apple ID miễn phí:
 2. Trong app, bấm nút tròn vàng rồi chọn **Bắt đầu phát**. Extension tự tìm PC và cửa sổ hình hiện trên PC.
 3. Nếu không tìm thấy PC sau 20 giây, iOS dừng phát và báo lỗi.
 
-**Cáp USB:** bật **Điểm truy cập cá nhân** trên iPhone rồi cắm cáp vào PC. Windows có thêm một card mạng (172.20.10.x), và PC hiện trong danh sách như khi dùng Wi‑Fi. Cần gói cước cho phép bật hotspot.
+**Cáp USB (usbmux, không cần hotspot):** PC cài iTunes hoặc Apple Devices, cắm cáp, chọn **Tin cậy** trên iPhone.
+- App nghe cổng 7440, extension nghe cổng 7441, chỉ trên loopback của iPhone (`Shared/UsbListener.swift`). Handshake trên PC (`src/main/usbmux.js`) mở kết nối tới đó qua cáp mỗi 2 giây và nối với `hs-engine host` (7430) / `hs-engine mirror` (7432).
+- Màn hình phụ: engine host đang chạy thì mở app là hình hiện, không phải chọn gì. Đóng hình thì app không tự mở lại; bấm **PC qua cáp USB** trên màn hình chính để nối lại.
+- Phát lên PC: extension nhận kết nối nào tới trước, Bonjour qua Wi‑Fi hay cáp.
+- Cách cũ vẫn dùng được: bật **Điểm truy cập cá nhân** rồi cắm cáp, Windows có thêm card mạng 172.20.10.x.
 
 ## Đã kiểm và chưa kiểm
 
@@ -94,4 +99,4 @@ Giới hạn khi dùng Apple ID miễn phí:
   - Chưa có nhiều đường song song (cáp + Wi‑Fi) như `PathManager` trên PC.
   - Hiển thị qua AVSampleBufferDisplayLayer. Muốn chắc chắn 120 Hz cần chuyển sang VTDecompressionSession + `CAMetalLayer`/`CADisplayLink` với `preferredFrameRateRange`.
 - **Cử chỉ:** mới có một ngón (click và kéo). Còn thiếu cuộn bằng 2 ngón, chuột phải và chế độ bàn di như bản web.
-- **Kết nối:** chưa có usbmux (cáp không cần hotspot).
+- **Kết nối:** usbmux mới kiểm bằng usbmuxd giả lập trên PC (đường nối hai chiều chạy đúng), chưa thử với iPhone thật. Cáp và Wi‑Fi chưa chạy song song.

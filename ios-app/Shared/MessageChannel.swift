@@ -1,7 +1,7 @@
 import Foundation
 import Network
 
-/// Framed Handshake messages over one TCP NWConnection (LAN, USB hotspot, or later usbmux).
+/// Framed Handshake messages over one TCP NWConnection (LAN, USB hotspot, or usbmux: the PC dialling in).
 /// Video sends are counted until the stack has taken them, so a sender can skip frames when the
 /// link falls behind instead of letting latency pile up in buffers.
 final class MessageChannel {
@@ -29,6 +29,12 @@ final class MessageChannel {
         let params = NWParameters(tls: nil, tcp: tcp)
         params.serviceClass = .interactiveVideo
         connection = NWConnection(to: endpoint, using: params)
+    }
+
+    /// A connection that came in on a UsbListener: the PC reached the phone through the USB cable.
+    init(incoming: NWConnection, queue: DispatchQueue) {
+        self.queue = queue
+        connection = incoming
     }
 
     var pendingVideo: Int {

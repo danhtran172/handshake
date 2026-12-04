@@ -15,9 +15,16 @@ final class StreamSession: ObservableObject {
     @Published private(set) var status: Status = .idle
     @Published private(set) var statsText = ""
     @Published private(set) var videoSize = CGSize(width: 16, height: 9)
+    /// The PC came in over the USB cable (usbmux) rather than being dialled on the network
+    @Published private(set) var viaUsb = false
+    /// The PC keeps offering the cable link after the user closed it: the home screen offers it back
+    @Published private(set) var cableOffered = false
+    private var cablePaused = false
+    private var cableOfferTimer: DispatchWorkItem?
 
     let displayLayer = AVSampleBufferDisplayLayer()
     private let queue = DispatchQueue(label: "handshake.stream", qos: .userInteractive)
+    private let usb = UsbListener(port: Wire.usbHostPort, queue: .main)
 
     // Everything below is only touched on `queue`
     private var endpoint: NWEndpoint?
@@ -37,16 +44,16 @@ final class StreamSession: ObservableObject {
     init() {
         displayLayer.videoGravity = .resizeAspect
         displayLayer.backgroundColor = UIColor.black.cgColor
+        usb.onConnection = { [weak self] connection in self?.adopt(connection) }
+        usb.start()
     }
 
     /// Main thread.
     func connect(to endpoint: NWEndpoint, name: String) {
-        let s = UIScreen.main
-        let w = Int(s.nativeBounds.width), h = Int(s.nativeBounds.height)
-        // The PC screen is wide: the phone is turned sideways to show it
-        let size = (width: max(w, h), height: min(w, h), fps: s.maximumFramesPerSecond)
-        let deviceName = UIDevice.current.name
         status = .connecting("Đang kết nối tới \(name)…")
+        viaUsb = false
+        let size = screenSize()
+        let deviceName = UIDevice.current.name
         UIApplication.shared.isIdleTimerDisabled = true
         queue.async {
             self.screen = size
@@ -58,10 +65,62 @@ final class StreamSession: ObservableObject {
         }
     }
 
+    /// Main thread. The PC dialled in over the USB cable: shown right away when nothing else is, and taken
+    /// again whenever the cable link comes back (the PC retries every couple of seconds). A Wi-Fi session
+    /// that is already showing is left alone.
+    func adopt(_ connection: NWConnection) {
+        if cablePaused {
+            // Closed by the user: not again until they ask for it
+            cableOffered = true
+            cableOfferTimer?.cancel()
+            let timer = DispatchWorkItem { [weak self] in self?.cableOffered = false }
+            cableOfferTimer = timer
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: timer)
+            return connection.cancel()
+        }
+        guard status == .idle || viaUsb else { return connection.cancel() }
+        let fresh = status == .idle
+        if fresh {
+            status = .connecting("Đang nối qua cáp USB…")
+            UIApplication.shared.isIdleTimerDisabled = true
+        }
+        viaUsb = true
+        let size = screenSize()
+        let deviceName = UIDevice.current.name
+        queue.async {
+            if fresh {
+                self.screen = size
+                self.deviceName = deviceName
+                self.config = nil
+            }
+            self.endpoint = nil // nothing to dial: wait for the PC to come in again
+            self.running = true
+            let old = self.channel
+            self.channel = nil
+            old?.close("replaced")
+            self.attach(MessageChannel(incoming: connection, queue: self.queue))
+        }
+    }
+
+    /// The PC screen is wide: the phone is turned sideways to show it
+    private func screenSize() -> (width: Int, height: Int, fps: Int) {
+        let s = UIScreen.main
+        let w = Int(s.nativeBounds.width), h = Int(s.nativeBounds.height)
+        return (width: max(w, h), height: min(w, h), fps: s.maximumFramesPerSecond)
+    }
+
+    /// Main thread. Takes the next cable connection the PC offers (within ~2 s).
+    func useCable() {
+        cablePaused = false
+        cableOffered = false
+    }
+
     /// Main thread.
     func disconnect() {
+        if viaUsb { cablePaused = true }
         status = .idle
         statsText = ""
+        viaUsb = false
         UIApplication.shared.isIdleTimerDisabled = false
         queue.async {
             self.running = false
@@ -80,7 +139,10 @@ final class StreamSession: ObservableObject {
 
     private func open() {
         guard running, let endpoint else { return }
-        let ch = MessageChannel(endpoint: endpoint, queue: queue)
+        attach(MessageChannel(endpoint: endpoint, queue: queue))
+    }
+
+    private func attach(_ ch: MessageChannel) {
         channel = ch
         ch.onMessage = { [weak self] type, payload in self?.handle(type, payload) }
         ch.onState = { [weak self, weak ch] state in
@@ -98,7 +160,8 @@ final class StreamSession: ObservableObject {
                 self.pingTimer?.cancel() // restarted once the next connection is ready
                 self.pingTimer = nil
                 guard self.running else { return }
-                self.publish(.connecting("Mất kết nối (\(reason)), đang nối lại…"))
+                // Over the cable the PC dials again by itself (open() has no endpoint then)
+                self.publish(.connecting(self.endpoint == nil ? "Mất kết nối cáp USB, chờ PC nối lại…" : "Mất kết nối (\(reason)), đang nối lại…"))
                 self.queue.asyncAfter(deadline: .now() + 0.5) { self.open() }
             }
         }

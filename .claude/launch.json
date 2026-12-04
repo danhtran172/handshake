@@ -1,0 +1,20 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ui-static",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5178", "--directory", "src"],
+      "port": 5178
+    },
+    {
+      "name": "project-static-node",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const h=require('http'),f=require('fs'),p=require('path');const T={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png'};h.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const file=p.join(process.cwd(),u);if(!file.startsWith(process.cwd())||!f.existsSync(file)||f.statSync(file).isDirectory()){r.writeHead(404);return r.end('not found');}r.writeHead(200,{'Content-Type':T[p.extname(file)]||'application/octet-stream'});f.createReadStream(file).pipe(r);}).listen(5179,'127.0.0.1');"
+      ],
+      "port": 5179
+    }
+  ]
+}

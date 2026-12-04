@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="vi" data-tone="cream">
+<html lang="vi" data-theme="silver">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src ws://127.0.0.1:*; style-src 'self' 'unsafe-inline'">
   <title>Handshake</title>
-  <link rel="stylesheet" href="../shared/paper.css">
+  <link rel="stylesheet" href="../shared/glass.css">
   <link rel="stylesheet" href="pc.css">
 </head>
 <body>
@@ -17,10 +17,7 @@
         <path d="M35.5 35h3" class="sk"/>
         <path d="M24 18c3-3 6-3 9 0" class="sk accent-stroke"/>
       </svg>
-      <div>
-        <div class="serif brand-name">Handshake</div>
-        <div class="faint">PC ⇄ iPhone</div>
-      </div>
+      <div class="serif brand-name">Handshake</div>
     </div>
 
     <nav class="nav" aria-label="Trang">
@@ -28,26 +25,51 @@
         <svg viewBox="0 0 24 24" class="sk"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>
         Tổng quan
       </button>
-      <button class="nav-item" data-go="display">
-        <svg viewBox="0 0 24 24" class="sk"><rect x="2" y="5" width="13" height="10" rx="1.5"/><rect x="16" y="8" width="6" height="11" rx="1.5"/><path d="M6 19h5"/></svg>
-        Màn hình phụ
-      </button>
-      <button class="nav-item" data-go="mirror">
-        <svg viewBox="0 0 24 24" class="sk"><rect x="3" y="3" width="8" height="15" rx="1.5"/><path d="M13 10h7M17 7l3 3-3 3"/></svg>
-        Nhận từ iPhone
-      </button>
-      <button class="nav-item" data-go="perf">
-        <svg viewBox="0 0 24 24" class="sk"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M4 21h16"/></svg>
-        Hiệu năng
-      </button>
-      <button class="nav-item" data-go="settings">
+      <div class="nav-group" role="group" aria-labelledby="navCast">
+        <div class="nav-label" id="navCast">Cast</div>
+        <button class="nav-item" data-go="display">
+          <svg viewBox="0 0 24 24" class="sk"><rect x="2" y="5" width="13" height="10" rx="1.5"/><rect x="16" y="8" width="6" height="11" rx="1.5"/><path d="M6 19h5"/></svg>
+          Màn hình phụ
+        </button>
+        <button class="nav-item" data-go="mirror">
+          <svg viewBox="0 0 24 24" class="sk"><rect x="3" y="3" width="8" height="15" rx="1.5"/><path d="M13 10h7M17 7l3 3-3 3"/></svg>
+          Phone Cast
+        </button>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="navControl">
+        <div class="nav-label" id="navControl">Điều khiển</div>
+        <button class="nav-item" data-go="remote">
+          <svg viewBox="0 0 24 24" class="sk"><rect x="7" y="2" width="10" height="20" rx="2.5"/><circle cx="12" cy="14" r="3"/><path d="M10 6h4"/></svg>
+          Remote
+        </button>
+        <button class="nav-item" data-go="deck">
+          <svg viewBox="0 0 24 24" class="sk"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+          Hand Deck
+        </button>
+        <button class="nav-item" data-go="dex">
+          <svg viewBox="0 0 24 24" class="sk"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>
+          Butz · giọng nói
+        </button>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="navPc">
+        <div class="nav-label" id="navPc">Máy tính</div>
+        <button class="nav-item" data-go="taskbar">
+          <svg viewBox="0 0 24 24" class="sk"><rect x="2" y="4" width="20" height="16" rx="1.5"/><path d="M2 16h20M5 18h2M9 18h2"/><path d="M2 8h20" stroke-dasharray="2 2"/></svg>
+          Double Taskbar
+        </button>
+        <button class="nav-item" data-go="perf">
+          <svg viewBox="0 0 24 24" class="sk"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M4 21h16"/></svg>
+          Hiệu năng
+        </button>
+      </div>
+      <button class="nav-item nav-end" data-go="settings">
         <svg viewBox="0 0 24 24" class="sk"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
         Cài đặt
       </button>
     </nav>
 
     <div class="spine-foot">
-      <button class="btn ghost small" id="btnPreview" title="Mở một cửa sổ giả lập phía iPhone để thử">Xem thử phía iPhone</button>
+      <button class="btn ghost small" id="btnPreview">Xem thử phía điện thoại</button>
       <button class="btn ghost small" id="btnMockup">Mockup app iOS</button>
       <div class="faint server-line"><span class="dot" id="serverDot"></span><span id="serverText">Đang khởi động…</span></div>
     </div>
@@ -55,12 +77,9 @@
 
   <main>
     <header class="topbar">
-      <div>
-        <h1 id="pageTitle"><span class="underline">Tổng quan</span></h1>
-        <p class="faint" id="pageSub">Kết nối iPhone và chọn cách dùng</p>
-      </div>
+      <h1 id="pageTitle"><span class="metal-text">Tổng quan</span></h1>
       <div class="topbar-right">
-        <span class="pill" id="devicePill"><span class="dot"></span>0 iPhone</span>
+        <span class="pill" id="devicePill"><span class="dot"></span>0 điện thoại</span>
         <span class="pill" id="sessionPill"><span class="dot"></span>Đang chờ</span>
       </div>
     </header>
@@ -70,22 +89,30 @@
       <div class="grid-home">
         <div class="card tape connect-card">
           <h2>Quét để kết nối</h2>
-          <p class="muted">Mở <b>Camera</b> trên iPhone, quét mã, rồi mở bằng Safari. iPhone và PC cần chung Wi‑Fi.</p>
           <div class="qr-wrap"><img id="qr" alt="Mã QR kết nối"></div>
           <div class="url-line">
             <code class="mono" id="url">…</code>
             <button class="btn small" id="btnCopy">Chép</button>
           </div>
-          <p class="faint">Mã ghép nối: <b class="mono" id="token">…</b> · lưu trên máy này</p>
+          <p class="faint">Mã ghép nối: <b class="mono" id="token">…</b></p>
         </div>
 
         <div class="stack">
           <div class="card">
             <div class="card-head">
-              <h2>iPhone đã kết nối</h2>
+              <h2>Điện thoại đã kết nối</h2>
               <span class="faint" id="deviceCount"></span>
             </div>
             <div id="deviceList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Cắm cáp USB</h2>
+              <label class="faint usb-auto">Tự mở trên điện thoại <input type="checkbox" class="toggle" id="usbAutoOpen" aria-label="Tự mở Handshake trên điện thoại khi cắm cáp"></label>
+            </div>
+            <p class="faint" id="usbStatus">Đang kiểm tra…</p>
+            <div id="usbList"></div>
           </div>
 
           <div class="modes">
@@ -98,7 +125,6 @@
                 <rect x="68" y="20" width="20" height="30" rx="1" class="fill-mark"/>
               </svg>
               <span class="serif mode-title">Làm màn hình phụ</span>
-              <span class="faint">PC → iPhone · kéo cửa sổ sang iPhone, chạm để điều khiển</span>
             </button>
             <button class="mode-card" data-mode="mirror">
               <svg viewBox="0 0 96 64" aria-hidden="true">
@@ -108,8 +134,29 @@
                 <rect x="40" y="8" width="52" height="34" rx="3" class="sk"/>
                 <path d="M58 50h16M66 42v8" class="sk"/>
               </svg>
-              <span class="serif mode-title">Phát iPhone lên PC</span>
-              <span class="faint">iPhone → PC · trình chiếu, quay màn hình, demo app</span>
+              <span class="serif mode-title">Phát điện thoại lên PC</span>
+            </button>
+            <button class="mode-card" data-go="remote">
+              <svg viewBox="0 0 96 64" aria-hidden="true">
+                <rect x="34" y="4" width="28" height="56" rx="6" class="sk"/>
+                <rect x="39" y="12" width="18" height="18" rx="2" class="fill-mark"/>
+                <circle cx="48" cy="42" r="7" class="sk"/>
+                <path d="M48 35v3" class="sk accent-stroke"/>
+                <path d="M22 22c-5 6-5 14 0 20M14 16c-9 10-9 22 0 32M74 22c5 6 5 14 0 20M82 16c9 10 9 22 0 32" class="sk accent-stroke"/>
+              </svg>
+              <span class="serif mode-title">Controller</span>
+            </button>
+            <button class="mode-card" data-go="taskbar">
+              <svg viewBox="0 0 96 64" aria-hidden="true">
+                <rect x="6" y="8" width="40" height="30" rx="2" class="sk"/>
+                <rect x="50" y="8" width="40" height="30" rx="2" class="sk"/>
+                <rect x="6" y="32" width="40" height="6" class="fill-mark"/>
+                <rect x="50" y="32" width="40" height="6" class="fill-mark"/>
+                <path d="M6 32h40M50 32h40" class="sk"/>
+                <path d="M20 46h12M64 46h12M26 38v8M70 38v8" class="sk"/>
+                <path d="M70 22c3-4 7-4 10 0" class="sk accent-stroke"/>
+              </svg>
+              <span class="serif mode-title">Double Taskbar</span>
             </button>
           </div>
         </div>
@@ -122,9 +169,19 @@
         <div class="stack">
           <div class="card">
             <div class="card-head">
-              <h2>Chọn màn hình gửi sang iPhone</h2>
+              <h2>Nguồn hình</h2>
+              <div class="seg" id="sourceSeg" role="group" aria-label="Nguồn hình">
+                <button type="button" data-value="display">Cả màn hình</button>
+                <button type="button" data-value="window">Một cửa sổ</button>
+              </div>
             </div>
             <div class="display-map" id="displayMap" aria-label="Sơ đồ màn hình"></div>
+            <div class="window-picker" id="windowPicker" hidden>
+              <div class="window-grid" id="windowGrid"></div>
+              <div class="actions">
+                <button class="btn ghost small" id="btnWindowsRefresh">Làm mới</button>
+              </div>
+            </div>
             <p class="faint" id="displayHint"></p>
           </div>
           <div class="card">
@@ -135,15 +192,11 @@
               <button class="btn danger" id="btnDisplayStop" hidden>Dừng</button>
             </div>
           </div>
-          <div class="card flat tip" id="vddTip">
-            <h3>Muốn iPhone là màn hình <span class="mark">mở rộng</span>?</h3>
-            <p class="muted">Windows cần một màn hình ảo để có thêm chỗ kéo cửa sổ. Cài driver màn hình ảo (ví dụ <i>Virtual Display Driver</i>, mã nguồn mở), màn hình mới sẽ hiện trong sơ đồ ở trên. Không có driver thì iPhone sẽ hiển thị bản sao một màn hình đang có.</p>
-          </div>
         </div>
 
         <div class="card stage-card">
           <div class="card-head">
-            <h2>Đang hiển thị trên iPhone</h2>
+            <h2>Đang hiển thị trên điện thoại</h2>
             <span class="faint mono" id="displayStats"></span>
           </div>
           <div class="stage landscape">
@@ -151,7 +204,6 @@
               <video id="displayPreview" muted playsinline autoplay></video>
               <div class="empty" id="displayEmpty">
                 <p class="serif">Chưa phát</p>
-                <p class="faint">Chọn màn hình và iPhone rồi bấm “Bắt đầu”</p>
               </div>
             </div>
           </div>
@@ -164,18 +216,17 @@
       <div class="grid-split mirror-grid">
         <div class="card stage-card">
           <div class="card-head">
-            <h2>Màn hình iPhone</h2>
+            <h2>Màn hình điện thoại</h2>
             <span class="faint mono" id="mirrorStats"></span>
           </div>
           <div class="stage">
             <div class="phone-frame" id="mirrorFrame">
               <div class="empty" id="mirrorEmpty">
                 <p class="serif" id="mirrorEmptyTitle">Chưa có hình</p>
-                <p class="faint">Trên iPhone chọn “Phát lên PC”</p>
+                <p class="faint"></p>
               </div>
             </div>
           </div>
-          <p class="faint center-text">Màn hình điện thoại hiện trong một cửa sổ riêng. Bấm thanh nhỏ phía trên cửa sổ đó để chụp, quay, ghim hoặc dừng.</p>
           <div class="actions center">
             <button class="btn small" id="btnCastShow" hidden>Hiện cửa sổ</button>
             <button class="btn small danger" id="btnMirrorStop" hidden>Dừng</button>
@@ -187,12 +238,265 @@
             <div class="card-head"><h2>Nhận từ</h2></div>
             <div id="mirrorTargets"></div>
             <div class="actions">
-              <button class="btn primary" id="btnMirrorStart">Yêu cầu iPhone phát</button>
+              <button class="btn primary" id="btnMirrorStart">Yêu cầu điện thoại phát</button>
             </div>
           </div>
-          <div class="card flat tip">
-            <h3>Phát màn hình thật của iPhone</h3>
-            <p class="muted">Safari không cho trang web chụp màn hình iPhone. Bản web hiện phát một <span class="mark">màn hình demo</span> để thử đường truyền. App iOS (xem <a href="#" id="linkMockup">mockup</a>) sẽ dùng <b>ReplayKit</b> để phát toàn bộ màn hình, cùng giao thức này.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ REMOTE -->
+    <section class="page" data-page="remote" hidden>
+      <div class="grid-split">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>Điện thoại đang làm remote</h2>
+              <span class="faint" id="remoteCount"></span>
+            </div>
+            <div id="remoteDevices"></div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>Trên PC lúc này</h2>
+              <span class="faint" id="remoteLive"></span>
+            </div>
+            <div class="np-pc">
+              <div class="np-pc-art empty" id="pcNpArt"></div>
+              <div class="grow">
+                <div class="serif np-pc-title" id="pcNpTitle">Chưa có thông tin</div>
+                <div class="faint" id="pcNpSub"></div>
+              </div>
+            </div>
+            <div class="level-row">
+              <span class="title">Âm lượng</span>
+              <div class="level"><div class="level-fill" id="pcVolFill"></div></div>
+              <span class="mono" id="pcVol">–</span>
+            </div>
+            <div id="pcBrightness"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ DECK -->
+    <section class="page" data-page="deck" hidden>
+      <div class="grid-split">
+        <div class="stack">
+          <div class="card deck-phone-card">
+            <div class="card-head">
+              <h2>Trên điện thoại</h2>
+              <span class="faint" id="deckPlaced"></span>
+            </div>
+            <div class="deck-targets" id="deckTargets" role="group" aria-label="Chỉnh lưới cho điện thoại nào"></div>
+            <div class="deck-target-note" id="deckTargetNote" hidden>
+              <span class="faint" id="deckTargetText"></span>
+              <button type="button" class="btn ghost small" id="btnDeckOwn"></button>
+            </div>
+            <div class="seg deck-sizes" id="deckSize" role="group" aria-label="Số ô trên điện thoại"></div>
+            <div class="deck-phone">
+              <div class="deck-layout" id="deckLayout"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card deck-library" id="deckLibrary">
+            <div class="card-head">
+              <h2>Thư viện nút</h2>
+              <span class="faint" id="deckCount"></span>
+            </div>
+            <h3 class="deck-group">Của bạn</h3>
+            <div class="deck-grid" id="deckMine"></div>
+            <form class="deck-editor" id="deckEditor" hidden autocomplete="off">
+              <div class="deck-row">
+                <label class="deck-field grow">Tên<input id="deText" maxlength="40" placeholder="VD: Tắt mic"></label>
+                <label class="deck-field icon">Biểu tượng<input id="deIcon" maxlength="16" placeholder="Emoji"></label>
+              </div>
+              <div class="deck-field">Hoặc chọn icon vẽ sẵn
+                <div class="deck-pick-box">
+                  <div class="deck-pick-tabs" id="deIconTabs" role="tablist" aria-label="Nhóm icon"></div>
+                  <div id="deIconPick"></div>
+                </div>
+              </div>
+              <div class="deck-field">Màu<div class="deck-colors" id="deColors"></div></div>
+              <div class="deck-field">Làm gì
+                <div class="seg wrap" id="deType" role="group" aria-label="Loại nút">
+                  <button type="button" data-value="keys">Phím tắt</button>
+                  <button type="button" data-value="app">Mở app</button>
+                  <button type="button" data-value="script">Chạy script</button>
+                  <button type="button" data-value="mic">Tắt/bật mic</button>
+                  <button type="button" data-value="obs">OBS</button>
+                  <button type="button" data-value="media">Media</button>
+                </div>
+              </div>
+
+              <div class="deck-type" data-type="keys">
+                <div class="deck-mods" id="deMods">
+                  <button type="button" class="chip" data-vk="17">Ctrl</button>
+                  <button type="button" class="chip" data-vk="18">Alt</button>
+                  <button type="button" class="chip" data-vk="16">Shift</button>
+                  <button type="button" class="chip" data-vk="91">Win</button>
+                </div>
+                <label class="deck-field">Phím<input id="deKey" readonly placeholder="Bấm vào rồi nhấn phím"></label>
+                <p class="faint" id="deCombo"></p>
+              </div>
+              <div class="deck-type" data-type="app">
+                <label class="deck-field">Ứng dụng, file, thư mục hoặc link<input id="deTarget" placeholder="notepad, C:\Games\game.exe, https://…, spotify:"></label>
+                <label class="deck-field">Tham số (không bắt buộc)<input id="deArgs" placeholder="VD: D:\Du-an"></label>
+              </div>
+              <div class="deck-type" data-type="script">
+                <div class="seg" id="deShell" role="group" aria-label="Trình chạy">
+                  <button type="button" data-value="powershell">PowerShell</button>
+                  <button type="button" data-value="cmd">CMD</button>
+                </div>
+                <label class="deck-field">Lệnh<textarea id="deCommand" rows="3" spellcheck="false" placeholder="VD: Stop-Process -Name chrome"></textarea></label>
+              </div>
+              <div class="deck-type" data-type="mic"></div>
+              <div class="deck-type" data-type="obs">
+                <div class="seg" id="deObs" role="group" aria-label="Lệnh OBS">
+                  <button type="button" data-value="scene">Đổi scene</button>
+                  <button type="button" data-value="record">Ghi hình</button>
+                  <button type="button" data-value="stream">Livestream</button>
+                </div>
+                <div class="deck-row" id="deSceneRow">
+                  <label class="deck-field grow">Scene<input id="deScene" list="deSceneList" placeholder="Tên scene trong OBS"></label>
+                  <button type="button" class="btn ghost small" id="btnObsScenes">Lấy từ OBS</button>
+                </div>
+                <datalist id="deSceneList"></datalist>
+                <details class="deck-obs">
+                  <summary>Kết nối OBS · <span id="obsStatus">Chưa kết nối OBS</span></summary>
+                  <p class="faint">Trong OBS: Tools → WebSocket Server Settings → bật server, xem cổng và mật khẩu.</p>
+                  <div class="deck-row">
+                    <label class="deck-field grow">Máy<input id="obsHost" placeholder="127.0.0.1"></label>
+                    <label class="deck-field port">Cổng<input id="obsPort" inputmode="numeric" placeholder="4455"></label>
+                  </div>
+                  <label class="deck-field">Mật khẩu<input id="obsPassword" type="password" placeholder="Để trống nếu OBS không đặt mật khẩu"></label>
+                  <div class="actions"><button type="button" class="btn small" id="btnObsSave">Lưu và kết nối</button></div>
+                </details>
+              </div>
+              <div class="deck-type" data-type="media">
+                <div class="seg" id="deMedia" role="group" aria-label="Lệnh media">
+                  <button type="button" data-value="toggle">Phát/Dừng</button>
+                  <button type="button" data-value="next">Bài sau</button>
+                  <button type="button" data-value="prev">Bài trước</button>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="btn primary small" id="btnDeckSave">Lưu nút</button>
+                <button type="button" class="btn small" id="btnDeckTest">Thử</button>
+                <button type="button" class="btn small" id="btnDeckPlace">Đặt lên điện thoại</button>
+                <button type="button" class="btn small danger" id="btnDeckDelete">Xoá</button>
+                <button type="button" class="btn ghost small" id="btnDeckCancel">Đóng</button>
+              </div>
+            </form>
+            <h3 class="deck-group">Có sẵn</h3>
+            <div class="deck-grid" id="deckPresets"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ DEX -->
+    <section class="page" data-page="dex" hidden>
+      <div class="grid-split">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>Butz</h2>
+              <span class="pill" id="dexPill">…</span>
+            </div>
+            <p class="faint" id="dexStatus"></p>
+            <form class="deck-row dex-try" id="dexForm" autocomplete="off">
+              <label class="deck-field grow">Gõ thử một câu lệnh<input id="dexInput" maxlength="300" placeholder="VD: mở Chrome, volume 30"></label>
+              <button type="submit" class="btn primary small">Gửi</button>
+            </form>
+            <div class="dex-log" id="dexLog"></div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>App Butz</h2>
+              <button type="button" class="btn small" id="btnButzOpen">Mở Butz Console</button>
+            </div>
+            <p class="muted">Butz là app riêng trên PC. Giữ nút 🎙 trong Controller trên điện thoại rồi nói, hoặc gõ lệnh: Handshake chuyển cho app Butz qua MCP, Butz làm mà không mở cửa sổ nào trên PC, rồi trả lời về điện thoại.</p>
+            <p class="faint" style="margin-top:8px">Butz chưa chạy thì Handshake tự mở Butz ở chế độ ẩn khi điện thoại gọi. Gọi “Butz ơi”, phím tắt và giọng đọc trên PC chỉnh trong Butz Console.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ DOUBLE TASKBAR -->
+    <section class="page" data-page="taskbar" hidden>
+      <div class="grid-split">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>Double Taskbar</h2>
+              <input type="checkbox" class="toggle" id="taskbarToggle" aria-label="Bật Double Taskbar">
+            </div>
+            <p class="faint" id="taskbarStatus">Đang kiểm tra…</p>
+            <p class="faint" id="taskbarNotice" style="margin-top:4px" hidden></p>
+            <div class="actions">
+              <button class="btn ghost small" id="btnTaskbarTestToast" disabled>Thử thông báo trên màn phụ</button>
+              <button class="btn ghost small" id="btnTaskbarTestBattery" disabled>Thử báo pin yếu</button>
+              <button class="btn ghost small" id="btnTaskbarShow" disabled>Danh sách taskbar</button>
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><h2>Thanh trên taskbar phụ</h2></div>
+            <!-- Live picture of the bar: each part shows or hides with its switch below. -->
+            <div class="tb-preview" id="taskbarPreview" aria-hidden="true">
+              <div class="tb-toast" data-show="toasts"><b>Zalo</b><span>Tin nhắn mới · vừa xong</span></div>
+              <div class="tb-apps"><span class="tb-start"><i></i><i></i><i></i><i></i></span><span class="tb-glyph">&#xE721;</span></div>
+              <div class="tb-bar">
+                <span class="tb-item tb-uni" data-show="tray">V</span>
+                <span class="tb-item tb-glyph tb-small" data-show="overflow">&#xE70E;</span>
+                <span class="tb-item tb-status" data-show="status">
+                  <span class="tb-col" data-show="load"><span data-show="cpu">CPU 18%</span><span data-show="ram">RAM 62%</span></span>
+                  <span class="tb-col tb-dim" data-show="net"><span>↓ 1.2 MB</span><span>↑ 64 KB</span></span>
+                  <span class="tb-batt" data-show="battery"><span class="tb-glyph">&#xE862;</span>80%</span>
+                </span>
+                <span class="tb-item tb-hub" data-show="hub" title="Pin thiết bị không dây"><i></i><b class="tb-glyph">&#xE7FC;</b></span>
+                <span class="tb-item tb-glyph" data-show="volume">&#xE995;</span>
+                <span class="tb-item tb-glyph tb-bell" data-show="notifications">&#xEA8F;<b>3</b></span>
+              </div>
+              <div class="tb-clock"><span>11:36 PM</span><span>25/10/2026</span></div>
+            </div>
+
+            <div class="tb-groups">
+              <div class="tb-group" data-group="tray">
+                <div class="tb-group-head"><h3>Khay hệ thống</h3><button type="button" class="tb-all">Tắt hết</button></div>
+                <div class="tb-chips">
+                  <button type="button" class="tb-chip" data-taskbar-option="tray">Icon khay</button>
+                  <button type="button" class="tb-chip" data-taskbar-option="overflow">Nút ^ icon ẩn</button>
+                </div>
+              </div>
+              <div class="tb-group" data-group="status">
+                <div class="tb-group-head"><h3>Tình trạng máy</h3><button type="button" class="tb-all">Tắt hết</button></div>
+                <div class="tb-chips">
+                  <button type="button" class="tb-chip" data-taskbar-option="cpu">CPU</button>
+                  <button type="button" class="tb-chip" data-taskbar-option="ram">RAM</button>
+                  <button type="button" class="tb-chip" data-taskbar-option="net">Tốc độ mạng</button>
+                  <button type="button" class="tb-chip" data-taskbar-option="battery">Pin</button>
+                  <button type="button" class="tb-chip" data-taskbar-option="hub" title="Ô pin nhỏ: rê chuột vào để xem pin mọi thiết bị không dây đang kết nối">Pin thiết bị</button>
+                  <button type="button" class="tb-chip" data-taskbar-option="lowBattery" title="Thông báo Windows khi chuột, bàn phím, tai nghe... còn dưới 20% pin">Báo pin yếu</button>
+                  <button type="button" class="tb-chip" data-taskbar-option="volume">Âm lượng</button>
+                </div>
+              </div>
+              <div class="tb-group" data-group="notifications">
+                <div class="tb-group-head"><h3>Thông báo</h3><button type="button" class="tb-all">Tắt hết</button></div>
+                <div class="tb-chips">
+                  <button type="button" class="tb-chip" data-taskbar-option="notifications">Chuông</button>
+                  <button type="button" class="tb-chip" data-taskbar-option="toasts">Thông báo mới ở màn phụ</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -209,7 +513,7 @@
             </div>
             <div class="settings-stack flush" id="perfForm"></div>
             <div class="field">
-              <label>Thử rút cáp giữa chừng<span class="hint">Mở 2 đường (cáp + Wi‑Fi), ngắt đường chính ở giây thứ 3</span></label>
+              <label for="perfFailover">Thử rút cáp giữa chừng</label>
               <input type="checkbox" class="toggle" id="perfFailover">
             </div>
             <div class="actions">
@@ -226,7 +530,7 @@
               <h2>Engine cho app iOS</h2>
               <input type="checkbox" class="toggle" id="engineHostToggle" aria-label="Bật engine host">
             </div>
-            <p class="faint" id="engineHostStatus">Tắt · app iOS native sẽ kết nối vào cổng 7430</p>
+            <p class="faint" id="engineHostStatus">Tắt</p>
           </div>
         </div>
 
@@ -247,10 +551,6 @@
             <div class="perf-split" id="perfSplit"></div>
             <div id="perfEvents" class="perf-events faint"></div>
           </div>
-          <div class="card flat tip">
-            <h3>Đo cái gì?</h3>
-            <p class="muted">Từ lúc khung hình được tạo trên PC → nén bằng GPU → gửi qua mạng → giải mã → GPU vẽ xong. Client test chạy trên GPU còn lại để đóng vai iPhone. <span class="mark">Màn hình thật</span> dùng một cửa sổ chuyển động 144 Hz làm nguồn.</p>
-          </div>
         </div>
       </div>
     </section>
@@ -261,20 +561,20 @@
         <div class="card lined">
           <div class="card-head">
             <h2>Cài đặt chung</h2>
-            <span class="pill ok"><span class="dot"></span>Đồng bộ với iPhone</span>
+            <span class="pill ok"><span class="dot"></span>Đồng bộ với điện thoại</span>
           </div>
           <div class="settings-stack flush" id="settingsPanel"></div>
         </div>
         <div class="stack">
           <div class="card">
-            <h2>Đồng bộ hai bên</h2>
-            <p class="muted" style="margin-top:8px">Mọi thay đổi ở đây hiện ngay trên iPhone và ngược lại. Mục vừa được bên kia đổi sẽ nháy vàng.</p>
-          </div>
-          <div class="card">
             <h2>Máy tính này</h2>
             <div class="row"><div class="grow"><div class="title">Tên</div><div class="sub" id="pcName"></div></div></div>
             <div class="row"><div class="grow"><div class="title">Địa chỉ</div><div class="sub mono" id="pcAddrs"></div></div></div>
             <div class="row"><div class="grow"><div class="title">Màn hình</div><div class="sub" id="pcDisplays"></div></div></div>
+            <div class="row">
+              <div class="grow"><div class="title">Khởi động cùng Windows</div><div class="sub">Tự chạy ở khay hệ thống khi đăng nhập Windows</div></div>
+              <input type="checkbox" class="toggle" id="autostartToggle" aria-label="Khởi động cùng Windows">
+            </div>
           </div>
         </div>
       </div>
@@ -284,8 +584,16 @@
   <script src="../shared/state.js"></script>
   <script src="../shared/client.js"></script>
   <script src="../shared/rtc.js"></script>
+  <script src="../shared/wsvideo.js"></script>
   <script src="../shared/ui.js"></script>
+  <script src="saver.js"></script>
   <script src="app.js"></script>
   <script src="perf.js"></script>
+  <script src="taskbar.js"></script>
+  <script src="remote.js"></script>
+  <script src="../shared/deck-icons.js"></script>
+  <script src="deck.js"></script>
+  <script src="usb.js"></script>
+  <script src="dex.js"></script>
 </body>
 </html>

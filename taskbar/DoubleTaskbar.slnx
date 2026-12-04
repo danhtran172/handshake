@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/DoubleTaskbar.Probe/DoubleTaskbar.Probe.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/DoubleTaskbar.App/DoubleTaskbar.App.csproj" />
+    <Project Path="src/DoubleTaskbar.Shell/DoubleTaskbar.Shell.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DoubleTaskbar.Shell.Tests/DoubleTaskbar.Shell.Tests.csproj" />
+  </Folder>
+</Solution>

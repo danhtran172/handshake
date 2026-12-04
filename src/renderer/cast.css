@@ -16,7 +16,7 @@ body::before { display: none; }
 }
 .screen:fullscreen { border-radius: 0; box-shadow: none; }
 
-video {
+video, #canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -24,6 +24,7 @@ video {
   object-fit: contain;
   pointer-events: none;
 }
+video[hidden], #canvas[hidden] { display: none; }
 
 .wait {
   position: absolute;

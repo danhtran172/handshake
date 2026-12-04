@@ -23,6 +23,15 @@
     }
   }
 
+  // Screen sharing over a LAN: show frames as soon as they are decoded instead of buffering for a
+  // smooth internet call (Chrome: playoutDelayHint / jitterBufferTarget, Safari ignores both)
+  function lowLatency(receiver) {
+    try {
+      if ("jitterBufferTarget" in receiver) receiver.jitterBufferTarget = 0;
+      else receiver.playoutDelayHint = 0;
+    } catch {}
+  }
+
   class Peer {
     // signal(data) sends { sdp } / { candidate } to the remote side
     constructor({ signal, onTrack, onState }) {
@@ -32,7 +41,10 @@
       this.pc.onicecandidate = (e) => {
         if (e.candidate) this.signalOut({ candidate: e.candidate.toJSON() });
       };
-      this.pc.ontrack = (e) => onTrack?.(e.streams[0] || new MediaStream([e.track]), e.track);
+      this.pc.ontrack = (e) => {
+        lowLatency(e.receiver);
+        onTrack?.(e.streams[0] || new MediaStream([e.track]), e.track);
+      };
       this.pc.onconnectionstatechange = () => onState?.(this.pc.connectionState);
       this.pc.oniceconnectionstatechange = () => {
         // Safari reports progress more reliably through ICE state
@@ -41,7 +53,7 @@
       this.lastStats = null;
     }
 
-    async sendStream(stream, { kbps, fps }) {
+    async sendStream(stream, { kbps, fps, scale }) {
       for (const track of stream.getVideoTracks()) {
         try {
           track.contentHint = "detail";
@@ -50,18 +62,20 @@
         preferH264(tr);
         this.sender = tr.sender;
       }
-      await this.setLimits({ kbps, fps });
+      await this.setLimits({ kbps, fps, scale });
       const offer = await this.pc.createOffer();
       await this.pc.setLocalDescription(offer);
       this.signalOut({ sdp: this.pc.localDescription.toJSON() });
     }
 
-    async setLimits({ kbps, fps }) {
+    // scale: resolution divisor (1 = full size), used by the battery saver on a weak network
+    async setLimits({ kbps, fps, scale = 1 }) {
       if (!this.sender) return;
       const params = this.sender.getParameters();
       if (!params.encodings || !params.encodings.length) params.encodings = [{}];
       params.encodings[0].maxBitrate = kbps * 1000;
       params.encodings[0].maxFramerate = fps;
+      params.encodings[0].scaleResolutionDownBy = scale;
       params.degradationPreference = "maintain-resolution";
       try {
         await this.sender.setParameters(params);
@@ -83,14 +97,17 @@
       }
     }
 
-    // Returns { fps, kbps, rttMs, width, height } for the video stream (in or out)
+    // Returns { fps, kbps, rttMs, width, height } for the video stream (in or out). A sender also
+    // gets lost (fraction of packets the phone reported lost) and limited (why the encoder holds back).
     async stats() {
       const report = await this.pc.getStats();
       let video = null;
       let rtt = 0;
+      let lost = 0;
       report.forEach((s) => {
         if (s.kind === "video" && (s.type === "inbound-rtp" || s.type === "outbound-rtp")) video = s;
         if (s.type === "candidate-pair" && s.nominated && s.currentRoundTripTime) rtt = s.currentRoundTripTime * 1000;
+        if (s.type === "remote-inbound-rtp" && s.kind === "video") lost = s.fractionLost || 0;
       });
       if (!video) return null;
       const bytes = video.bytesReceived ?? video.bytesSent ?? 0;
@@ -104,6 +121,8 @@
         rttMs: rtt,
         width: video.frameWidth || 0,
         height: video.frameHeight || 0,
+        lost,
+        limited: video.qualityLimitationReason || "none",
       };
     }
 

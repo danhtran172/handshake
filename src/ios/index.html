@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" data-tone="cream">
+<html lang="vi" data-theme="silver">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -7,11 +7,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Handshake">
-  <meta name="theme-color" content="#f5efe1">
+  <meta name="theme-color" content="#e8ecf2">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon.svg">
   <title>Handshake</title>
-  <link rel="stylesheet" href="../shared/paper.css">
+  <link rel="stylesheet" href="../shared/glass.css">
   <link rel="stylesheet" href="ios.css">
 </head>
 <body>
@@ -40,6 +40,7 @@
           <div class="serif pc-name" id="pcName">Đang tìm PC…</div>
           <div class="faint" id="pcSub">Kết nối qua Wi‑Fi</div>
         </div>
+        <button class="btn ghost small" id="btnSwitchPc" hidden>Đổi PC</button>
         <span class="status-dot" id="connDot" aria-hidden="true"></span>
       </div>
     </div>
@@ -56,7 +57,6 @@
         </svg>
         <div>
           <div class="serif mode-title">Làm màn hình phụ</div>
-          <div class="faint">Hiện màn hình PC, chạm để điều khiển</div>
         </div>
       </button>
       <button class="mode-card" data-mode="mirror">
@@ -69,21 +69,31 @@
         </svg>
         <div>
           <div class="serif mode-title">Phát lên PC</div>
-          <div class="faint">Đưa màn hình iPhone lên máy tính</div>
+        </div>
+      </button>
+      <button class="mode-card" id="btnRemote">
+        <svg viewBox="0 0 96 64" aria-hidden="true">
+          <rect x="34" y="4" width="28" height="56" rx="6" class="sk"/>
+          <rect x="39" y="12" width="18" height="18" rx="2" class="fill-mark"/>
+          <circle cx="48" cy="42" r="7" class="sk"/>
+          <path d="M48 35v3" class="sk accent-stroke"/>
+          <path d="M22 22c-5 6-5 14 0 20M14 16c-9 10-9 22 0 32M74 22c5 6 5 14 0 20M82 16c9 10 9 22 0 32" class="sk accent-stroke"/>
+        </svg>
+        <div>
+          <div class="serif mode-title">Controller</div>
         </div>
       </button>
     </div>
 
-    <h2 class="section-title">Cài đặt <span class="faint sync-note">· đồng bộ với PC</span></h2>
+    <h2 class="section-title">Cài đặt</h2>
     <div class="card lined settings-stack" id="settingsPanel"></div>
 
     <div class="card flat name-card">
       <div class="field">
-        <label for="deviceName">Tên iPhone này<span class="hint">Hiện trên PC</span></label>
+        <label for="deviceName">Tên máy này</label>
         <input id="deviceName" class="text-input" maxlength="40" autocomplete="off">
       </div>
     </div>
-    <p class="faint foot-note">Mẹo: Chia sẻ → “Thêm vào MH chính” để mở toàn màn hình như một app.</p>
   </div>
 
   <!-- ============================================================ DISPLAY VIEWER -->
@@ -108,26 +118,279 @@
     </div>
   </div>
 
+  <!-- ============================================================ REMOTE -->
+  <div class="screen remote" id="remote" hidden>
+    <header class="remote-head">
+      <button class="btn small icon" id="btnRemoteBack" aria-label="Quay lại">
+        <svg viewBox="0 0 24 24" class="sk"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="seg remote-tabs" id="remoteTabs">
+        <button type="button" data-tab="touchpad">Touchpad</button>
+        <button type="button" data-tab="control">Nút · Media</button>
+      </div>
+      <button type="button" class="btn small icon dex-btn" id="dexBtn" aria-label="Giữ để nói với Butz">
+        <svg viewBox="0 0 24 24" class="sk"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+      </button>
+      <span class="status-dot" id="remoteDot" aria-hidden="true"></span>
+    </header>
+
+    <!-- ---- Butz: what it heard and what it did -->
+    <div class="card dex-bubble" id="dexBubble" hidden role="status" aria-live="polite">
+      <div class="dex-orb" aria-hidden="true"></div>
+      <div class="grow">
+        <div class="dex-main" id="dexMain"></div>
+        <div class="dex-sub faint" id="dexSub"></div>
+        <a class="btn small primary dex-https" id="dexHttps" hidden>Mở bản HTTPS</a>
+        <div class="dex-help faint" id="dexHelp" hidden>
+          Gặp cảnh báo “không riêng tư”: <b>Hiển thị chi tiết → Truy cập trang web</b> (Safari) hoặc <b>Nâng cao → Tiếp tục</b> (Chrome).
+        </div>
+        <button type="button" class="seg-chip" id="dexSpeak" aria-pressed="true"></button>
+      </div>
+    </div>
+
+    <!-- ---- touchpad, with the keyboard as a drawer under it. The stage is turned with the phone
+         when the screen itself does not rotate (rotation lock), see remote.js -->
+    <section class="remote-pane pad-pane" data-pane="touchpad" id="padPane">
+      <div class="pad-stage" id="padStage">
+        <div class="pad-layout" id="padLayout">
+          <div class="pad card lined" id="pad">
+            <div class="pad-scroll" id="padScroll" aria-label="Thanh cuộn"></div>
+          </div>
+          <div class="pad-buttons">
+            <button class="btn pad-btn" data-button="0">Trái</button>
+            <button class="btn pad-btn mid" data-button="1" aria-label="Chuột giữa">•</button>
+            <button class="btn pad-btn" data-button="2">Phải</button>
+          </div>
+          <div class="pad-tools">
+            <div class="seg" id="padSpeed" aria-label="Tốc độ chuột">
+              <button type="button" data-value="0.7">Chậm</button>
+              <button type="button" data-value="1">Vừa</button>
+              <button type="button" data-value="1.5">Nhanh</button>
+            </div>
+            <button type="button" class="btn small icon" id="padRotate" aria-pressed="true" aria-label="Xoay theo điện thoại">
+              <svg viewBox="0 0 24 24" class="sk"><rect x="8" y="2.5" width="8.5" height="13" rx="2"/><path d="M4 13.5a8.5 8.5 0 0 0 15 6M19.5 16.5v3.2h-3.2"/></svg>
+            </button>
+            <button type="button" class="btn small icon" id="kbToggle" aria-pressed="false" aria-label="Bàn phím">
+              <svg viewBox="0 0 24 24" class="sk"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.3 10h.01M12.6 10h.01M15.9 10h.01M18 10h.01M6 13.5h.01M18 13.5h.01M9 14.5h6"/></svg>
+            </button>
+          </div>
+          <!-- keyboard -->
+          <div class="pad-kb" id="padKb" hidden>
+            <textarea id="kbInput" class="kb-input card lined" rows="3" placeholder="Gõ ở đây" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+            <div class="kb-mods" id="kbMods">
+              <button class="key mod" data-vk="17">Ctrl</button>
+              <button class="key mod" data-vk="18">Alt</button>
+              <button class="key mod" data-vk="16">Shift</button>
+              <button class="key mod" data-vk="91">Win</button>
+            </div>
+            <div class="kb-grid" id="kbKeys">
+              <button class="key" data-vk="27">Esc</button>
+              <button class="key" data-vk="9">Tab</button>
+              <button class="key" data-vk="38" aria-label="Lên">↑</button>
+              <button class="key" data-vk="8" aria-label="Xoá lùi">⌫</button>
+              <button class="key" data-vk="46">Del</button>
+              <button class="key" data-vk="37" aria-label="Trái">←</button>
+              <button class="key" data-vk="40" aria-label="Xuống">↓</button>
+              <button class="key" data-vk="39" aria-label="Phải">→</button>
+              <button class="key" data-vk="13">Enter</button>
+              <button class="key" data-vk="36">Home</button>
+              <button class="key" data-vk="35">End</button>
+              <button class="key" data-vk="33">PgUp</button>
+              <button class="key" data-vk="34">PgDn</button>
+              <button class="key" data-vk="32">Space</button>
+              <button class="key" data-vk="44">PrtSc</button>
+            </div>
+            <div class="kb-fkeys" id="kbFkeys"></div>
+            <h3 class="kb-title">Phím tắt</h3>
+            <div class="kb-shortcuts" id="kbShortcuts"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- buttons + media on one screen: split 60/40 by default (side by side when the phone
+         lies down), each part can be opened full and closed back to the split (remote.js) -->
+    <section class="remote-pane ctl" data-pane="control" id="ctl" data-view="split" hidden>
+
+    <!-- deck: the Hand Deck grid, set up on the PC -->
+    <div class="ctl-part ctl-deck" data-part="deck">
+      <div class="ctl-head">
+        <span class="ctl-name">Nút</span>
+        <button type="button" class="ctl-toggle" data-part="deck" aria-label="Mở toàn màn hình Nút">
+          <svg viewBox="0 0 24 24" class="sk ctl-grow"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>
+          <svg viewBox="0 0 24 24" class="sk ctl-shrink"><path d="M19 11h-6V5M13 11l7-7M5 13h6v6M11 13l-7 7"/></svg>
+        </button>
+      </div>
+      <div class="deck-pad" id="deckPad"></div>
+      <p class="faint center" id="deckEmpty" hidden>Chưa có nút. Thêm ở trang Hand Deck trên PC.</p>
+    </div>
+
+    <!-- media -->
+    <div class="ctl-part ctl-media" data-part="media">
+      <div class="ctl-head">
+        <span class="ctl-name">Media</span>
+        <button type="button" class="ctl-toggle" data-part="media" aria-label="Mở toàn màn hình Media">
+          <svg viewBox="0 0 24 24" class="sk ctl-grow"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>
+          <svg viewBox="0 0 24 24" class="sk ctl-shrink"><path d="M19 11h-6V5M13 11l7-7M5 13h6v6M11 13l-7 7"/></svg>
+        </button>
+      </div>
+      <div class="media-body">
+      <div class="card tape now-playing">
+        <div class="np-row">
+          <div class="np-art" id="npArt"></div>
+          <div class="grow">
+            <div class="serif np-title" id="npTitle">Không có gì đang phát</div>
+            <div class="faint np-sub" id="npSub"></div>
+          </div>
+        </div>
+        <div class="np-progress" id="npProgress">
+          <div class="np-bar"><div class="np-fill" id="npFill"></div><input type="range" id="npSeek" min="0" max="1000" value="0" aria-label="Tua"></div>
+          <div class="np-times faint mono"><span id="npPos">0:00</span><span id="npDur">0:00</span></div>
+        </div>
+        <div class="np-controls">
+          <button class="btn icon" id="npPrev" aria-label="Bài trước"><svg viewBox="0 0 24 24" class="sk"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
+          <button class="btn icon primary np-play" id="npPlay" aria-label="Phát/Tạm dừng"><svg viewBox="0 0 24 24" class="sk" id="npPlayIcon"><path d="M8 5l11 7-11 7z"/></svg></button>
+          <button class="btn icon" id="npNext" aria-label="Bài sau"><svg viewBox="0 0 24 24" class="sk"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+        </div>
+      </div>
+
+      <div class="seg level-tabs" id="levelTabs">
+        <button type="button" data-level="volume"><svg viewBox="0 0 24 24" class="sk"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Âm lượng</button>
+        <button type="button" data-level="brightness"><svg viewBox="0 0 24 24" class="sk"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>Độ sáng</button>
+      </div>
+
+      <!-- volume: the metal knob -->
+      <div class="level-pane" data-level-pane="volume">
+      <div class="knob-wrap">
+        <div class="knob-box">
+          <button type="button" class="sp-launch" id="spLaunch" aria-label="Spotify (giữ để mở)">
+            <svg viewBox="0 0 40 40" class="sp-ring" aria-hidden="true"><circle cx="20" cy="20" r="18"/></svg>
+            <svg viewBox="0 0 24 24" class="sp-logo" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M6.1 9.1c3.9-1.2 8.4-.8 11.7 1.2M6.7 12.3c3.2-.9 6.9-.6 9.7 1M7.3 15.3c2.6-.7 5.4-.5 7.6.8" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <svg class="knob" id="knob" viewBox="0 0 240 240" role="slider" aria-valuemin="0" aria-valuemax="100" tabindex="0">
+            <g id="knobTicks"></g>
+            <path id="knobTrack" class="knob-track"/>
+            <path id="knobArc" class="knob-arc"/>
+            <circle cx="120" cy="120" r="74" class="knob-body"/>
+            <foreignObject x="46" y="46" width="148" height="148"><div xmlns="http://www.w3.org/1999/xhtml" class="knob-metal"></div></foreignObject>
+            <circle cx="120" cy="120" r="54" class="knob-cap"/>
+            <g id="knobPointer"><path d="M120 53v9" class="knob-pointer"/></g>
+            <text x="120" y="114" class="knob-value" id="knobValue">–</text>
+            <text x="120" y="144" class="knob-label" id="knobLabel">Âm lượng</text>
+          </svg>
+        </div>
+      </div>
+      <div class="knob-actions">
+        <button class="btn small icon" id="knobMinus" aria-label="Giảm">−</button>
+        <button class="btn small" id="btnMute">Tắt tiếng</button>
+        <button class="btn small icon" id="knobPlus" aria-label="Tăng">+</button>
+      </div>
+      </div>
+
+      <!-- brightness: one Control Center–style slider per monitor -->
+      <div class="level-pane" data-level-pane="brightness" hidden>
+        <div class="bright-list" id="brightList"></div>
+        <p class="faint center" id="brightEmpty" hidden>Màn hình không hỗ trợ chỉnh độ sáng</p>
+      </div>
+      </div>
+    </div>
+    </section>
+
+    <!-- ---- Spotify popup (long-press the Spotify icon on the media pane) -->
+    <div class="sp-sheet" id="spSheet" hidden>
+      <div class="sp-backdrop" id="spBackdrop"></div>
+      <div class="sp-panel card tape" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+        <header class="sp-head">
+          <svg viewBox="0 0 24 24" class="sp-logo" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M6.1 9.1c3.9-1.2 8.4-.8 11.7 1.2M6.7 12.3c3.2-.9 6.9-.6 9.7 1M7.3 15.3c2.6-.7 5.4-.5 7.6.8" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <div class="grow">
+            <div class="serif sp-title" id="spTitle">Spotify</div>
+            <div class="faint sp-user" id="spUser">Trên PC</div>
+          </div>
+          <button class="btn small icon" id="spClose" aria-label="Đóng"><svg viewBox="0 0 24 24" class="sk"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </header>
+
+        <!-- not connected yet -->
+        <div class="sp-setup" id="spSetup" hidden>
+          <ol class="sp-steps">
+            <li>Trên PC mở <span class="mono">developer.spotify.com/dashboard</span> → <b>Create app</b>, chọn <b>Web API</b>.</li>
+            <li>Redirect URI: <button type="button" class="sp-copy mono" id="spRedirect">http://127.0.0.1:7428/callback</button></li>
+            <li>Dán <b>Client ID</b> của app vào đây, bấm Kết nối rồi đăng nhập Spotify trong trình duyệt trên PC.</li>
+          </ol>
+          <form class="sp-field" id="spLoginForm">
+            <input class="sp-input mono" id="spClientId" placeholder="Client ID (32 ký tự)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">
+            <button class="btn primary" id="spLoginBtn">Kết nối</button>
+          </form>
+        </div>
+
+        <!-- connected -->
+        <div class="sp-main" id="spMain" hidden>
+          <form class="sp-block" id="spTrackForm">
+            <label class="sp-label" for="spTrack">Phát bài hát</label>
+            <div class="sp-field">
+              <input class="sp-input" id="spTrack" type="search" enterkeyhint="go" placeholder="Tên bài, ca sĩ…" autocomplete="off" spellcheck="false">
+              <button class="btn primary icon" aria-label="Phát bài"><svg viewBox="0 0 24 24" class="sk sp-play"><path d="M8 5l11 7-11 7z"/></svg></button>
+            </div>
+          </form>
+          <form class="sp-block" id="spPlaylistForm">
+            <label class="sp-label" for="spPlaylist">Phát playlist</label>
+            <div class="sp-field">
+              <input class="sp-input" id="spPlaylist" type="search" enterkeyhint="go" placeholder="Tìm hoặc chọn bên dưới" autocomplete="off" spellcheck="false">
+              <button class="btn primary icon" aria-label="Phát playlist"><svg viewBox="0 0 24 24" class="sk sp-play"><path d="M8 5l11 7-11 7z"/></svg></button>
+            </div>
+            <div class="sp-list" id="spList" role="list"></div>
+          </form>
+          <button type="button" class="btn wide sp-random" id="spRandom">
+            <svg viewBox="0 0 24 24" class="sk"><path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.6 0 2.8-1.3 3.9-3M14 9.6C15 8.2 16.2 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>
+            Phát ngẫu nhiên
+          </button>
+          <button type="button" class="sp-logout faint" id="spLogout">Ngắt kết nối Spotify</button>
+        </div>
+
+        <div class="sp-status" id="spStatus" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ============================================================ MIRROR (web demo sender) -->
   <div class="screen" id="mirror" hidden>
     <header class="ios-head">
       <h1>Phát lên PC</h1>
       <span class="pill live" id="mirrorPill"><span class="dot"></span>Đang kết nối…</span>
     </header>
-    <div class="card tape">
-      <p class="muted">Safari không cho trang web quay màn hình iPhone, nên bản web phát một <span class="mark">màn hình demo</span> để thử đường truyền. App iOS sẽ phát màn hình thật bằng ReplayKit.</p>
-    </div>
     <div class="demo-wrap">
       <canvas id="demoCanvas" width="390" height="844"></canvas>
+      <!-- Android app: the real screen is sent, nothing to draw here -->
+      <div class="card native-cast" id="nativeCast" hidden>
+        <p id="nativeCastText"></p>
+      </div>
     </div>
     <p class="faint center" id="mirrorStats"></p>
     <button class="btn danger wide" id="btnMirrorStop">Dừng phát</button>
   </div>
 
+  <!-- Shown over every screen while the link to the PC is down -->
+  <div class="conn-banner" id="connBanner" role="alert" hidden>
+    <span class="status-dot off" aria-hidden="true"></span>
+    <div class="grow">
+      <div class="conn-title" id="connTitle">Mất kết nối với PC</div>
+      <div class="faint" id="connSub">Đang kết nối lại…</div>
+    </div>
+  </div>
+
   <script src="../shared/state.js"></script>
   <script src="../shared/client.js"></script>
   <script src="../shared/rtc.js"></script>
+  <script src="../shared/wsvideo.js"></script>
   <script src="../shared/ui.js"></script>
+  <script src="wake.js"></script>
+  <!-- Shown upright only where the page cannot lock itself sideways (Safari on iPhone) -->
+  <button type="button" class="rotate-hint" id="rotateHint" hidden>
+    <svg viewBox="0 0 24 24" class="sk" aria-hidden="true"><rect x="3" y="8" width="18" height="11" rx="2.5"/><path d="M8 4.5a6 6 0 0 1 8 0M14.5 2.8 16 4.5l-2 1"/></svg>
+    Xoay ngang điện thoại để dùng Handshake
+  </button>
+  <script src="../shared/deck-icons.js"></script>
+  <script src="remote.js"></script>
+  <script src="dex.js"></script>
   <script src="ios.js"></script>
 </body>
 </html>

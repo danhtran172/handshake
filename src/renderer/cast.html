@@ -10,6 +10,8 @@
 <body>
   <div class="screen" id="screen">
     <video id="video" playsinline autoplay muted></video>
+    <!-- "stream" transport (H.264 over the hub socket, e.g. a USB cable): frames are drawn here -->
+    <canvas id="canvas" hidden></canvas>
     <div class="wait" id="wait">
       <div class="spinner" aria-hidden="true"></div>
       <p id="waitText">Đang chờ hình từ điện thoại…</p>
@@ -54,6 +56,7 @@
   <script src="../shared/state.js"></script>
   <script src="../shared/client.js"></script>
   <script src="../shared/rtc.js"></script>
+  <script src="../shared/wsvideo.js"></script>
   <script src="../shared/ui.js"></script>
   <script src="cast.js"></script>
 </body>

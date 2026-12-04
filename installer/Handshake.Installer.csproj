@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Bo cai chon thu muc, lay tu QuestLog (MasterPlay.Installer). tools\release.ps1 build no
+       sau khi vpk pack xong va nhung Setup.exe cua Velopack vao trong. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 co san tren moi Windows 10/11: bo cai chay TRUOC khi Setup.exe
+         cua Velopack cai .NET 10 cho hs-engine / hs-taskbar. -->
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Handshake.Installer</RootNamespace>
+    <AssemblyName>Handshake-Setup</AssemblyName>
+    <Product>Handshake</Product>
+    <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Chi phat hanh mot file exe. -->
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\assets\icon.png" Link="app-icon.png" />
+    <Resource Include="..\assets\icon.ico" Link="app.ico" />
+  </ItemGroup>
+
+  <!-- tools\release.ps1 truyen -p:VelopackSetup=<Setup.exe vua dong goi>. Build khong co
+       thi bo cai van chay duoc nhung bao thieu goi khi bam Cai dat. -->
+  <ItemGroup Condition="'$(VelopackSetup)' != ''">
+    <EmbeddedResource Include="$(VelopackSetup)" LogicalName="VelopackSetup.exe" />
+  </ItemGroup>
+
+</Project>

@@ -9,7 +9,7 @@
     { key: "size", label: "Độ phân giải", options: [["1920x1080", "1080p"], ["2556x1179", "iPhone Pro (2556×1179)"]] },
     { key: "fps", label: "Khung hình/giây", options: [[60, "60"], [120, "120"]] },
     { key: "codec", label: "Codec", options: [["h264", "H.264"], ["hevc", "HEVC"]] },
-    { key: "source", label: "Nguồn hình", hint: "Hình test: đo đúng pipeline · Màn hình thật: chụp DXGI 144 Hz", options: [["test", "Hình test"], ["desktop", "Màn hình thật"]] },
+    { key: "source", label: "Nguồn hình", options: [["test", "Hình test"], ["desktop", "Màn hình thật"]] },
   ];
   const opts = { size: "2556x1179", fps: 120, codec: "h264", source: "test" };
   let hardware = null;
@@ -31,7 +31,7 @@
         }));
       }
       box.append(el("div", { class: "field" }, [
-        el("label", {}, [document.createTextNode(f.label), f.hint ? el("span", { class: "hint", text: f.hint }) : null]),
+        el("label", { text: f.label }),
         seg,
       ]));
     }
@@ -66,7 +66,6 @@
       chips.append(el("span", { class: `hw-chip ${vendor}`, text: `${e.codec.toUpperCase()} · ${e.name}` }));
     }
     box.append(el("div", { class: "faint", text: "Bộ mã hoá phần cứng:" }), chips);
-    box.append(el("p", { class: "faint", style: "margin-top:8px", text: "Ghi chú: encoder NVIDIA qua Media Foundation không khởi tạo được trên laptop Optimus này; engine dùng AMD. NVENC trực tiếp nằm trong kế hoạch." }));
   }
 
   // ------------------------------------------------------------------ benchmark
@@ -179,7 +178,7 @@
     if (e.event === "host-stats") status.textContent = `Đang phát ${e.fps} fps · ${(e.kbps / 1000).toFixed(1)} Mbit/s · ${e.paths} đường`;
     if (e.event === "path-lost" && !e.failover) status.textContent = "Mất kết nối, đang chờ thiết bị nối lại…";
     if (e.event === "host-exit") {
-      status.textContent = "Tắt · app iOS native sẽ kết nối vào cổng 7430";
+      status.textContent = "Tắt";
       $("engineHostToggle").checked = false;
     }
   });

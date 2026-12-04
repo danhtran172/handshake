@@ -11,6 +11,7 @@ let state = null;
 const media = {
   key: null, // `${deviceId}:${startedAt}` of the session being shown
   peer: null,
+  ws: null, // "stream" transport (wsvideo.js): H.264 over the hub socket, drawn on #canvas
   stream: null,
   pendingSignals: [],
   statsTimer: null,
@@ -22,10 +23,45 @@ const media = {
 function stopMedia() {
   clearInterval(media.statsTimer);
   media.peer?.close();
+  media.ws?.close();
   if (media.recorder?.state === "recording") media.recorder.stop();
-  Object.assign(media, { key: null, peer: null, stream: null, pendingSignals: [], statsTimer: null, recorder: null });
+  Object.assign(media, { key: null, peer: null, ws: null, stream: null, pendingSignals: [], statsTimer: null, recorder: null });
   $("video").srcObject = null;
+  $("video").hidden = false;
+  $("canvas").hidden = true;
   $("wait").hidden = false;
+}
+
+// The picture on screen: the canvas of the H.264 stream, else the WebRTC video
+function picture() {
+  if (media.ws) return { node: $("canvas"), width: $("canvas").width, height: $("canvas").height };
+  const v = $("video");
+  return { node: v, width: v.videoWidth, height: v.videoHeight };
+}
+
+// The phone sends H.264 over the hub socket (a USB cable, the Android app's native capture, or WebRTC failed)
+function startWs(deviceId) {
+  media.peer?.close();
+  media.peer = null;
+  clearInterval(media.statsTimer);
+  let live = false;
+  media.ws = new HandshakeWsVideo.Receiver({
+    canvas: $("canvas"),
+    signal: (data) => client.signal(deviceId, data),
+    onFrame: (w, h) => {
+      $("video").hidden = true;
+      $("canvas").hidden = false;
+      $("wait").hidden = true;
+      hs.castFit(w, h);
+      if (!live) client.send({ t: "session.status", status: "live", transport: "stream" });
+      live = true;
+    },
+    onError: fail,
+  });
+  media.statsTimer = setInterval(() => {
+    const st = media.ws?.stats();
+    if (st) client.send({ t: "stats", ...st });
+  }, 1000);
 }
 
 function fail(err) {
@@ -36,6 +72,8 @@ function fail(err) {
 async function onSignal(msg) {
   const s = state?.session;
   if (s?.mode !== "mirror" || msg.from !== s.deviceId) return;
+  if (msg.data.stream && !media.ws) startWs(s.deviceId);
+  if (media.ws) return media.ws.onSignal(msg.data);
   if (!media.peer) {
     // ICE candidates can race ahead of the offer
     if (!msg.data.sdp) return media.pendingSignals.push(msg.data);
@@ -120,12 +158,12 @@ $("btnFull").addEventListener("click", () => {
 });
 
 $("btnShot").addEventListener("click", async () => {
-  const v = $("video");
-  if (!v.videoWidth) return toast("Chưa có hình để chụp");
+  const p = picture();
+  if (!p.width) return toast("Chưa có hình để chụp");
   const c = document.createElement("canvas");
-  c.width = v.videoWidth;
-  c.height = v.videoHeight;
-  c.getContext("2d").drawImage(v, 0, 0);
+  c.width = p.width;
+  c.height = p.height;
+  c.getContext("2d").drawImage(p.node, 0, 0);
   const file = await hs.saveScreenshot(c.toDataURL("image/png"));
   toast("Đã lưu " + file.split(/[\\/]/).pop());
 });
@@ -133,9 +171,10 @@ $("btnShot").addEventListener("click", async () => {
 $("btnRecord").addEventListener("click", () => {
   const btn = $("btnRecord");
   if (media.recorder?.state === "recording") return media.recorder.stop();
-  if (!media.stream) return toast("Chưa có hình để quay");
+  const stream = media.ws ? $("canvas").captureStream(60) : media.stream;
+  if (!stream || !picture().width) return toast("Chưa có hình để quay");
   const chunks = [];
-  const rec = new MediaRecorder(media.stream, { mimeType: "video/webm;codecs=vp9" });
+  const rec = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   rec.onstop = () => {
     btn.setAttribute("aria-pressed", "false");
@@ -203,6 +242,7 @@ async function boot() {
     render();
   });
   client.on("signal", (msg) => onSignal(msg).catch(fail));
+  client.on("binary", (buf) => media.ws?.onBinary(buf));
   client.connect();
 }
 

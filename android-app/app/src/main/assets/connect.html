@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Handshake</title>
+  <!-- Pick a PC: behind the USB cable (adb reverse), found on the Wi-Fi (UDP discovery) or typed in, then the 8-character pairing
+       code shown on the PC. Same glass look as the pages the PC serves (src/shared/glass.css, "silver" theme). -->
+  <style>
+    :root {
+      --bg: #e8ecf2;
+      --wallpaper:
+        radial-gradient(55% 45% at 8% 6%, #bcd5ff 0, #bcd5ff00 70%),
+        radial-gradient(45% 40% at 96% 14%, #e2d6ff 0, #e2d6ff00 70%),
+        radial-gradient(50% 45% at 82% 96%, #c3eee2 0, #c3eee200 70%),
+        radial-gradient(40% 38% at 14% 92%, #ffdbe7 0, #ffdbe700 70%),
+        linear-gradient(160deg, #f5f7fb, #e2e7ef);
+      --glass: rgba(255, 255, 255, .5); --glass-strong: rgba(255, 255, 255, .74);
+      --rim: linear-gradient(150deg, #ffffffee, #ffffff55 30%, #ffffff00 55%, #ffffff66 100%);
+      --hi: rgba(255, 255, 255, .85); --fill: rgba(118, 128, 148, .13); --sep: rgba(60, 66, 80, .12);
+      --text: #1b1d22; --text-2: #4a4f59; --text-3: #7b818d;
+      --accent: #0a7aff; --accent-soft: rgba(10, 122, 255, .14); --accent-glow: rgba(10, 122, 255, .32);
+      --bad: #e5372c; --ok: #1f9d4c;
+      --shadow: 0 1px 2px rgba(22, 28, 40, .06), 0 8px 24px rgba(22, 28, 40, .08);
+      --metal: conic-gradient(from 200deg, #fbfcfd, #a5adb8 9%, #eef1f4 19%, #7b8490 30%, #dfe3e8 41%, #ffffff 50%, #99a1ac 60%, #f3f5f7 70%, #727a86 81%, #e6e9ed 91%, #fbfcfd);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    body { margin: 0 auto; padding: 20px 16px 32px; max-width: 560px; display: flex; flex-direction: column; gap: 16px; -webkit-user-select: none; user-select: none; }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--wallpaper); }
+    h1, h2, .serif { font-weight: 600; letter-spacing: -.015em; margin: 0; }
+    h1 { font-size: 30px; font-weight: 700; letter-spacing: -.025em; }
+    h2 { font-size: 18px; }
+    p { margin: 0; }
+    .faint { color: var(--text-3); font-size: 13px; }
+    .muted { color: var(--text-2); }
+    .head { display: flex; align-items: center; gap: 12px; }
+    /* App-icon tile with a diamond-cut chamfer */
+    .head svg { width: 44px; height: 44px; padding: 6px; border: 1.5px solid transparent; border-radius: 12px; background: linear-gradient(180deg, #fff, #e9ecf1) padding-box, var(--metal) border-box; box-shadow: 0 4px 12px rgba(0, 0, 0, .14); }
+    .sk { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .accent { stroke: var(--accent); }
+    /* Frosted glass; the rim is a masked gradient so it can be light-catching or metal */
+    .card, .btn { -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
+    .card::before, .btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--rim); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+    .tape::before, .btn.primary::before { padding: 1.5px; background: var(--metal); }
+    .card { position: relative; background: var(--glass); border-radius: 24px; box-shadow: var(--shadow), inset 0 1px 0 var(--hi); padding: 16px 18px; }
+    .card.flat { box-shadow: inset 0 1px 0 var(--hi); }
+    .tape { background: var(--glass-strong); }
+    .pc { display: flex; align-items: center; gap: 12px; width: 100%; margin: 2px 0; padding: 10px 10px; border: 0; border-radius: 16px; background: none; color: var(--text); text-align: left; font: inherit; transition: background-color .2s; }
+    .pc + .pc { box-shadow: 0 -1px 0 var(--sep); }
+    .pc svg { width: 44px; height: 34px; flex: none; }
+    .pc .name { font-weight: 600; font-size: 17px; }
+    .pc[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .pc[aria-pressed="true"] svg { color: var(--accent); }
+    .grow { flex: 1; min-width: 0; }
+    .btn { position: relative; appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; font: 600 15.5px/1.1 system-ui, sans-serif; color: var(--text); background: var(--glass-strong); border: 0; border-radius: 999px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 12px rgba(0, 0, 0, .06), inset 0 1px 0 var(--hi); transition: transform .18s cubic-bezier(.3, .7, .4, 1.3); -webkit-tap-highlight-color: transparent; }
+    .btn:active { transform: scale(.96); }
+    .btn.primary { color: #fff; background: linear-gradient(180deg, #4ea2ff, var(--accent) 60%); box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .45); }
+    .btn.ghost { background: var(--fill); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .btn.wide { width: 100%; }
+    .btn[disabled] { opacity: .42; }
+    .field { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
+    label { font-weight: 600; }
+    input { width: 100%; padding: 12px 14px; font: 500 18px/1.2 ui-monospace, monospace; color: var(--text); background: var(--fill); border: 0; border-radius: 12px; outline: none; -webkit-user-select: text; user-select: text; transition: box-shadow .2s; }
+    input::placeholder { color: var(--text-3); font-family: system-ui, sans-serif; font-size: 15px; letter-spacing: 0; }
+    input:focus { box-shadow: 0 0 0 2px var(--accent); }
+    input.code { letter-spacing: 4px; text-transform: lowercase; }
+    .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+    .error { padding: 12px 16px; color: var(--bad); border-radius: 18px; background: rgba(229, 55, 44, .1); box-shadow: inset 0 0 0 1px rgba(229, 55, 44, .35); }
+    .spinner { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { opacity: .2; } }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="5" y="9" width="26" height="18" rx="2.5" class="sk"/>
+      <path d="M13 31h10M18 27v4" class="sk"/>
+      <rect x="31" y="17" width="12" height="22" rx="3" class="sk"/>
+      <path d="M24 18c3-3 6-3 9 0" class="sk accent"/>
+    </svg>
+    <h1>Handshake</h1>
+  </div>
+
+  <p class="error" id="error" hidden></p>
+
+  <div class="card tape" id="savedCard" hidden>
+    <div class="row">
+      <div class="grow">
+        <div class="serif" style="font-size:18px">Kết nối lại</div>
+        <div class="faint" id="savedText"></div>
+      </div>
+      <button class="btn primary" id="btnReconnect">Mở</button>
+    </div>
+  </div>
+
+  <div class="card lined">
+    <div class="row">
+      <h2>Máy tính trong Wi‑Fi / cáp USB</h2>
+      <button class="btn ghost" id="btnScan" style="min-height:34px;padding:4px 12px;font-size:14px">Tìm lại</button>
+    </div>
+    <div id="list"><p class="faint" style="padding:12px 0"><span class="spinner"></span> Đang tìm…</p></div>
+  </div>
+
+  <div class="card" id="pairCard">
+    <button class="btn wide" id="btnQr" style="gap:10px;margin-bottom:6px">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" class="sk"/>
+        <path d="M8 12h8" class="sk accent"/>
+      </svg>
+      Quét mã QR trên PC
+    </button>
+    <p class="faint" style="text-align:center">hoặc nhập tay</p>
+    <div class="field">
+      <label for="address">Địa chỉ PC</label>
+      <input id="address" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.10:7420 hoặc dán link từ mã QR">
+    </div>
+    <div class="field">
+      <label for="code">Mã ghép nối</label>
+      <input id="code" class="code" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="8 ký tự">
+      <span class="faint">Ở trang Tổng quan trên PC</span>
+    </div>
+    <button class="btn primary wide" id="btnConnect" style="margin-top:8px">Kết nối</button>
+  </div>
+
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const bridge = window.HandshakeAndroid;
+    const PC_ICON = '<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="4" y="4" width="56" height="34" rx="3" class="sk"/><path d="M24 44h16M32 38v6" class="sk"/></svg>';
+
+    const err = bridge.lastError();
+    if (err) {
+      $("error").textContent = err;
+      $("error").hidden = false;
+    }
+
+    const saved = JSON.parse(bridge.saved());
+    if (saved) {
+      $("savedCard").hidden = false;
+      $("savedText").textContent = `${saved.host}:${saved.port}`;
+      $("address").value = `${saved.host}:${saved.port}`;
+      $("code").value = saved.token;
+    }
+    $("btnReconnect").addEventListener("click", () => bridge.reconnect());
+
+    function scan() {
+      $("list").innerHTML = '<p class="faint" style="padding:12px 0"><span class="spinner"></span> Đang tìm…</p>';
+      bridge.discover();
+    }
+
+    window.onDiscovered = (pcs) => {
+      const list = $("list");
+      list.textContent = "";
+      if (!pcs.length) {
+        list.innerHTML = '<p class="faint" style="padding:12px 0">Chưa thấy PC nào. Kiểm tra PC đã mở Handshake, cùng Wi‑Fi và được Windows Firewall cho phép.</p>';
+        return;
+      }
+      for (const pc of pcs) {
+        const b = document.createElement("button");
+        b.className = "pc";
+        b.innerHTML = `${PC_ICON}<div class="grow"><div class="name"></div><div class="faint"></div></div>`;
+        b.querySelector(".name").textContent = pc.name || "PC";
+        b.querySelector(".faint").textContent = pc.usb ? "Qua cáp USB" : `${pc.host}:${pc.port}`;
+        b.addEventListener("click", () => {
+          for (const x of list.children) x.setAttribute("aria-pressed", String(x === b));
+          $("address").value = `${pc.host}:${pc.port}`;
+          if (pc.usb && saved && saved.usbToken) $("code").value = saved.usbToken;
+          else if (saved && saved.host === pc.host && saved.port === pc.port) $("code").value = saved.token;
+          else $("code").value = "";
+          $("code").focus();
+        });
+        list.append(b);
+      }
+      // Only one PC and it is the paired one: nothing to choose
+      if (pcs.length === 1 && !$("address").value) list.children[0].click();
+    };
+
+    $("btnScan").addEventListener("click", scan);
+    // A good code opens the PC straight away; only problems come back here
+    $("btnQr").addEventListener("click", () => {
+      $("error").hidden = true;
+      bridge.scanQr();
+    });
+    window.onQrError = (text) => {
+      $("error").textContent = text;
+      $("error").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    $("btnConnect").addEventListener("click", () => {
+      const address = $("address").value.trim();
+      const code = $("code").value.trim().toLowerCase();
+      if (!address) return ($("error").textContent = "Chọn một PC ở trên hoặc nhập địa chỉ"), ($("error").hidden = false);
+      // A pasted QR link already carries the code
+      if (!bridge.connect(address, /[?&]k=/.test(address) ? "" : code)) {
+        $("error").textContent = "Địa chỉ hoặc mã ghép nối chưa đúng (mã gồm 8 ký tự 0-9, a-f)";
+        $("error").hidden = false;
+      }
+    });
+    scan();
+  </script>
+</body>
+</html>

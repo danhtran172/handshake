@@ -1,0 +1,497 @@
+/* Handshake "glass" design system — shared by the PC app, the phone web client and the iOS mockup.
+   Surfaces are frosted glass over a soft wallpaper (Apple Liquid Glass); a few accents get a
+   diamond-cut metal edge (featured cards, primary buttons, selected segments, toggles, knob).
+   Theme is a synced setting: <html data-theme="silver|champagne|titanium">. */
+
+:root {
+  /* wallpaper under the glass */
+  --bg: #e8ecf2;
+  --wallpaper:
+    radial-gradient(55% 45% at 8% 6%, #bcd5ff 0, #bcd5ff00 70%),
+    radial-gradient(45% 40% at 96% 14%, #e2d6ff 0, #e2d6ff00 70%),
+    radial-gradient(50% 45% at 82% 96%, #c3eee2 0, #c3eee200 70%),
+    radial-gradient(40% 38% at 14% 92%, #ffdbe7 0, #ffdbe700 70%),
+    linear-gradient(160deg, #f5f7fb, #e2e7ef);
+
+  /* glass */
+  --glass: rgba(255, 255, 255, .5);
+  --glass-strong: rgba(255, 255, 255, .74);
+  --glass-thin: rgba(255, 255, 255, .26);
+  --glass-solid: #ffffff;           /* selected segment, keycap face */
+  --blur: 26px;
+  --rim: linear-gradient(150deg, #ffffffee, #ffffff55 30%, #ffffff00 55%, #ffffff66 100%);
+  --hi: rgba(255, 255, 255, .85);    /* inner top highlight */
+  --fill: rgba(118, 128, 148, .13);   /* recessed tracks, inputs */
+  --fill-2: rgba(118, 128, 148, .22);
+
+  /* text */
+  --text: #1b1d22;
+  --text-2: #4a4f59;
+  --text-3: #7b818d;
+  --sep: rgba(60, 66, 80, .12);
+
+  --accent: #0a7aff;
+  --accent-soft: rgba(10, 122, 255, .14);
+  --accent-glow: rgba(10, 122, 255, .32);
+  --ok: #1f9d4c;
+  --warn: #d97f00;
+  --bad: #e5372c;
+  --sun: linear-gradient(90deg, #ffcf3a, #ff9f0a);
+
+  --shadow: 0 1px 2px rgba(22, 28, 40, .06), 0 8px 24px rgba(22, 28, 40, .08);
+  --shadow-lift: 0 2px 6px rgba(22, 28, 40, .08), 0 20px 44px rgba(22, 28, 40, .16);
+
+  /* diamond-cut metal: faceted conic face, chamfer ring, polished face, engraved text */
+  --metal: conic-gradient(from 200deg, #fbfcfd, #a5adb8 9%, #eef1f4 19%, #7b8490 30%, #dfe3e8 41%, #ffffff 50%, #99a1ac 60%, #f3f5f7 70%, #727a86 81%, #e6e9ed 91%, #fbfcfd);
+  --metal-edge: linear-gradient(135deg, #ffffff 0%, #c3c9d1 20%, #858d98 44%, #f4f6f8 54%, #a2a9b3 76%, #ffffff 100%);
+  --metal-face: linear-gradient(180deg, #fbfcfd 0%, #e3e7ec 48%, #cfd4db 52%, #eef1f4 100%);
+  --metal-ink: #262a31;
+  --metal-text: linear-gradient(100deg, #2a2e35 0%, #6f7783 28%, #22262c 46%, #8a929d 64%, #2a2e35 100%);
+
+  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-text: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --r-lg: 24px;
+  --r-md: 16px;
+  --r-sm: 11px;
+  color-scheme: light;
+}
+
+:root[data-theme="champagne"] {
+  --bg: #efe7dc;
+  --wallpaper:
+    radial-gradient(55% 45% at 8% 6%, #ffd9b8 0, #ffd9b800 70%),
+    radial-gradient(45% 40% at 96% 14%, #f6e3b0 0, #f6e3b000 70%),
+    radial-gradient(50% 45% at 82% 96%, #f4c9d2 0, #f4c9d200 70%),
+    radial-gradient(40% 38% at 14% 92%, #e3d5f2 0, #e3d5f200 70%),
+    linear-gradient(160deg, #faf5ee, #ece2d4);
+  --glass-solid: #fffaf3;
+  --fill: rgba(140, 116, 84, .13);
+  --fill-2: rgba(140, 116, 84, .22);
+  --text: #26201a;
+  --text-2: #594e42;
+  --text-3: #8b7f70;
+  --sep: rgba(90, 70, 40, .13);
+  --accent: #b2611c;
+  --accent-soft: rgba(178, 97, 28, .14);
+  --accent-glow: rgba(178, 97, 28, .3);
+  --shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 8px 24px rgba(60, 40, 20, .08);
+  --shadow-lift: 0 2px 6px rgba(60, 40, 20, .08), 0 20px 44px rgba(60, 40, 20, .16);
+  --metal: conic-gradient(from 200deg, #fff9ee, #c8a971 9%, #f6e9cf 19%, #9a7b49 30%, #ead6ae 41%, #fffaf0 50%, #bd9c64 60%, #f8eedb 70%, #8f7142 81%, #eedcb8 91%, #fff9ee);
+  --metal-edge: linear-gradient(135deg, #fffaf0 0%, #e2c896 20%, #9e8050 44%, #fbf1dc 54%, #c4a571 76%, #fffaf0 100%);
+  --metal-face: linear-gradient(180deg, #fffbf3 0%, #f1e2c4 48%, #e4d0a8 52%, #f7ecd6 100%);
+  --metal-ink: #3b2c16;
+  --metal-text: linear-gradient(100deg, #4a3519 0%, #9a7840 28%, #3d2b12 46%, #b08e55 64%, #4a3519 100%);
+}
+
+:root[data-theme="titanium"] {
+  --bg: #0c0e12;
+  --wallpaper:
+    radial-gradient(55% 45% at 8% 6%, #1f3f78 0, #1f3f7800 70%),
+    radial-gradient(45% 40% at 96% 14%, #3d2468 0, #3d246800 70%),
+    radial-gradient(50% 45% at 82% 96%, #0d4b4c 0, #0d4b4c00 70%),
+    radial-gradient(40% 38% at 14% 92%, #4b1f3c 0, #4b1f3c00 70%),
+    linear-gradient(160deg, #11141a, #0a0c10);
+  --glass: rgba(38, 42, 52, .5);
+  --glass-strong: rgba(54, 58, 70, .66);
+  --glass-thin: rgba(255, 255, 255, .05);
+  --glass-solid: #3a3e48;
+  --rim: linear-gradient(150deg, #ffffff66, #ffffff1a 30%, #ffffff00 55%, #ffffff26 100%);
+  --hi: rgba(255, 255, 255, .14);
+  --fill: rgba(255, 255, 255, .08);
+  --fill-2: rgba(255, 255, 255, .15);
+  --text: #f2f3f6;
+  --text-2: #b9bdc7;
+  --text-3: #868b97;
+  --sep: rgba(255, 255, 255, .1);
+  --accent: #0a84ff;
+  --accent-soft: rgba(10, 132, 255, .22);
+  --accent-glow: rgba(10, 132, 255, .4);
+  --ok: #30d158;
+  --warn: #ffb340;
+  --bad: #ff453a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .35);
+  --shadow-lift: 0 2px 8px rgba(0, 0, 0, .35), 0 24px 50px rgba(0, 0, 0, .5);
+  --metal: conic-gradient(from 200deg, #dfe2e6, #5d626b 9%, #bfc3c9 19%, #3f434b 30%, #a3a8b0 41%, #eef0f2 50%, #555a62 60%, #c6cacf 70%, #363a41 81%, #adb2b9 91%, #dfe2e6);
+  --metal-edge: linear-gradient(135deg, #eef0f2 0%, #9aa0a8 20%, #3e424a 44%, #d4d7dc 54%, #6a6f78 76%, #eef0f2 100%);
+  --metal-face: linear-gradient(180deg, #c9cdd3 0%, #a0a5ad 48%, #8a8f98 52%, #b3b8bf 100%);
+  --metal-ink: #15171b;
+  --metal-text: linear-gradient(100deg, #e8eaee 0%, #9298a2 28%, #ffffff 46%, #a3a9b2 64%, #e8eaee 100%);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; }
+/* Fixed wallpaper layer (background-attachment: fixed is ignored on iOS) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--wallpaper);
+  transition: opacity .4s ease;
+}
+::selection { background: var(--accent-soft); }
+
+h1, h2, h3, .serif {   /* .serif = display text (kept name from the paper design) */
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -.015em;
+  margin: 0;
+}
+h1 { font-size: 30px; line-height: 1.12; font-weight: 700; letter-spacing: -.025em; }
+h2 { font-size: 19px; line-height: 1.2; }
+h3 { font-size: 15.5px; }
+
+p { margin: 0; }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); font-size: 13px; }
+.mono { font-family: var(--font-mono); font-size: 12.5px; }
+
+/* Emphasis in running text and page titles: engraved metal letters */
+span.mark:not(.tag), .metal-text {
+  background: var(--metal-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 650;
+}
+
+/* ------------------------------------------------------------------ glass recipe
+   Frosted fill + inner highlight; the rim is a masked ::before so it can be a gradient.
+   Metal accents override the rim on the ::before itself (custom properties would leak to children). */
+
+.card, .btn, .pill, .seg, .toast {
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.8);
+  backdrop-filter: blur(var(--blur)) saturate(1.8);
+}
+.card::before, .btn::before, .pill::before, .seg button[aria-pressed="true"]::before, .toast::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Diamond-cut metal rims */
+.tape::before, .btn.primary::before, .btn.accent::before, .btn.mark::before, .toast::before { padding: 1.5px; background: var(--metal); }
+.seg button[aria-pressed="true"]::before { background: var(--metal); }
+
+/* ------------------------------------------------------------------ cards */
+
+.card {
+  position: relative;
+  background: var(--glass);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--hi);
+  padding: 18px 20px;
+}
+.card.lined { background: var(--glass); }
+.card.flat { box-shadow: inset 0 1px 0 var(--hi); }
+.card + .card { margin-top: 16px; }
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+/* Featured card: diamond-cut metal edge */
+.tape { background: var(--glass-strong); }
+
+/* ------------------------------------------------------------------ buttons */
+
+.btn {
+  position: relative;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  font: 600 14.5px/1.1 var(--font-text);
+  color: var(--text);
+  background: var(--glass-strong);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 12px rgba(0, 0, 0, .06), inset 0 1px 0 var(--hi);
+  cursor: pointer;
+  transition: transform .18s cubic-bezier(.3, .7, .4, 1.3), box-shadow .2s, background-color .2s, filter .2s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  text-decoration: none;
+}
+.btn:hover { filter: brightness(1.04); box-shadow: 0 2px 4px rgba(0, 0, 0, .07), 0 8px 20px rgba(0, 0, 0, .1), inset 0 1px 0 var(--hi); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn[disabled] { opacity: .42; pointer-events: none; }
+/* Primary: tinted glass with a diamond-cut rim */
+.btn.primary, .btn.accent {
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 78%, #fff), var(--accent) 60%);
+  box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .45);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .15);
+}
+/* Polished metal button */
+.btn.mark {
+  color: var(--metal-ink);
+  background: var(--metal-face);
+}
+.btn.danger { color: var(--bad); }
+.btn.ghost { background: var(--fill); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn.ghost::before { opacity: .5; }
+.btn.small { min-height: 32px; padding: 5px 14px; font-size: 13.5px; }
+.btn.icon { width: 40px; padding: 0; }
+.btn.small.icon { width: 32px; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+
+/* ------------------------------------------------------------------ segmented control */
+
+.seg {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--fill);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .07);
+}
+.seg button {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: 500 13.5px/1 var(--font-text);
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .2s, color .2s, box-shadow .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--glass-solid);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 3px 10px rgba(0, 0, 0, .07);
+}
+
+/* ------------------------------------------------------------------ pills, dots */
+
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  font: 600 12.5px/1.3 var(--font-text);
+  border-radius: 999px;
+  color: var(--text-2);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+.pill.ok { color: var(--ok); }
+.pill.warn { color: var(--warn); }
+.pill.bad, .pill.live { color: var(--bad); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; box-shadow: 0 0 6px currentColor; }
+.pill:not(.ok):not(.warn):not(.bad):not(.live) .dot { box-shadow: none; opacity: .6; }
+.pill.live .dot, .pill.warn .dot { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+/* ------------------------------------------------------------------ list rows */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--sep);
+}
+.row:last-child { border-bottom: 0; }
+.row .grow { flex: 1; min-width: 0; }
+.row .title { font-size: 15px; font-weight: 600; }
+.row .sub { color: var(--text-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.field { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--sep); }
+.field:last-child { border-bottom: 0; }
+.field label { font-size: 15px; font-weight: 600; }
+.field .hint { display: block; font-size: 12px; font-weight: 400; color: var(--text-3); }
+
+/* Settings list stacked: label above a full-width segmented control (PC, iPhone, mockup) */
+.settings-stack { padding: 4px 16px; }
+.settings-stack .field { flex-direction: column; align-items: stretch; gap: 8px; }
+.settings-stack .seg { width: 100%; }
+.settings-stack .seg button { flex: 1; padding: 9px 4px; }
+
+/* ------------------------------------------------------------------ toggle (thumb is a diamond-cut bead) */
+
+.toggle {
+  appearance: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-2);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .12);
+  cursor: pointer;
+  flex: none;
+  transition: background-color .25s ease;
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  box-sizing: border-box; /* `*` doesn't reach pseudo-elements: keep the 1px edge inside 27px */
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background:
+    radial-gradient(circle at 34% 28%, #ffffffd0, #ffffff00 46%) padding-box,
+    var(--metal) padding-box,
+    var(--metal-edge) border-box;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .25), 0 0 0 .5px rgba(0, 0, 0, .06);
+  transition: left .25s cubic-bezier(.3, .7, .4, 1.2);
+}
+.toggle:checked { background: var(--ok); }
+.toggle:checked::after { left: 22px; }
+.toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toggle:disabled { opacity: .4; cursor: default; }
+
+/* ------------------------------------------------------------------ stats */
+
+.stats { display: flex; gap: 18px; flex-wrap: wrap; }
+.stat b { display: block; font: 600 22px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--text-3); }
+
+/* ------------------------------------------------------------------ line icon */
+
+.sk { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ------------------------------------------------------------------ toast */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px) scale(.96);
+  opacity: 0;
+  padding: 11px 20px;
+  background: var(--glass-strong);
+  border-radius: 999px;
+  box-shadow: var(--shadow-lift), inset 0 1px 0 var(--hi);
+  font: 600 14px/1.3 var(--font-text);
+  transition: opacity .25s, transform .3s cubic-bezier(.3, .7, .4, 1.3);
+  pointer-events: none;
+  z-index: 100;
+  max-width: calc(100vw - 32px);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+/* Sync flash: element briefly glows when the other side changed it */
+.synced { animation: synced .9s ease; }
+@keyframes synced {
+  0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  30% { box-shadow: 0 0 0 5px var(--accent-soft); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ------------------------------------------------------------------ deck buttons */
+/* Hand Deck tiles: the phone remote's "Nút" tab and the PC editor show the same tile */
+
+.deck-tile {
+  --tile: var(--text-3);
+  position: relative;
+  appearance: none;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 8px 6px;
+  border-radius: 20px;
+  color: var(--text);
+  font: 600 12.5px/1.2 var(--font-text);
+  text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile) 16%, var(--glass-strong)), color-mix(in srgb, var(--tile) 7%, var(--glass)));
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile) 30%, transparent), inset 0 1px 0 var(--hi), 0 3px 10px rgba(0, 0, 0, .07);
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform .15s ease, box-shadow .2s, background .2s, color .2s;
+}
+.deck-tile[data-color="red"] { --tile: var(--bad); }
+.deck-tile[data-color="orange"] { --tile: var(--warn); }
+.deck-tile[data-color="green"] { --tile: var(--ok); }
+.deck-tile[data-color="blue"] { --tile: #0a84ff; }
+.deck-tile[data-color="purple"] { --tile: #a35bf0; }
+.deck-tile .deck-icon { font-size: 30px; line-height: 1; }
+/* Drawn icons (shared/deck-icons.js) size with the emoji and take the tile's colour */
+.deck-icon .deck-svg { display: block; width: 1.1em; height: 1.1em; stroke-width: 1.8; color: color-mix(in srgb, var(--tile) 55%, var(--text)); }
+.deck-tile.on .deck-icon .deck-svg { color: inherit; }
+.deck-tile .deck-label {
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.deck-tile:active { transform: scale(.94); }
+/* Lit: mic muted, current OBS scene, recording or live */
+.deck-tile.on {
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile) 78%, #fff), var(--tile));
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--tile) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.deck-tile[data-color="default"].on { --tile: var(--accent); }
+.deck-tile.done { animation: deck-done .6s ease; }
+.deck-tile.failed { animation: deck-failed .45s ease; }
+@keyframes deck-done {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 50%, transparent); }
+  35% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--ok) 25%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes deck-failed {
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+/* ------------------------------------------------------------------ scrollbars */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--fill-2); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

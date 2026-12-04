@@ -1,6 +1,13 @@
 node_modules/
 engine/**/bin/
 engine/**/obj/
+taskbar/**/bin/
+taskbar/**/obj/
+installer/bin/
+installer/obj/
+
+# Release build (npm run release / tools/release.ps1)
+.artifacts/
 
 # iOS: the Xcode project is generated from ios-app/project.yml by XcodeGen
 ios-app/Handshake.xcodeproj/
@@ -12,3 +19,15 @@ __pycache__/
 # Screenshots show the local pairing code and LAN address
 captures/
 dist/
+
+# Old models of the Butz that was built in (now the Butz app); safe to delete
+dex/
+
+# USB cable link: Android platform-tools (npm run usb:setup)
+adb/
+
+# Research notes and probes on third-party apps (spacedesk, AirServer): kept local only
+docs/spacedesk-protocol.md
+docs/airserver-analysis.md
+tools/spacedesk-probe.mjs
+tools/airplay-pcap-analyze.py

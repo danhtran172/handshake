@@ -24,36 +24,42 @@ struct ContentView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Handshake").font(Paper.title(34))
-                    Text("Máy tính và iPhone, chung một bàn làm việc.")
-                        .foregroundColor(Paper.ink2)
-                }
+                Text("Handshake").font(Glass.title(34))
                 displayCard
                 mirrorCard
-                Text("Cắm cáp: bật Điểm truy cập cá nhân trên iPhone rồi cắm vào PC, PC sẽ hiện ở danh sách trên như khi dùng Wi‑Fi.")
-                    .font(.footnote)
-                    .foregroundColor(Paper.ink3)
             }
             .padding(20)
         }
-        .foregroundColor(Paper.ink)
-        .background(Paper.paper.ignoresSafeArea())
+        .foregroundColor(Glass.text)
+        .background(GlassWallpaper())
         .onAppear { discovery.start() }
         .fullScreenCover(isPresented: viewerShown) { ViewerView(session: session) }
     }
 
     private var displayCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Màn hình phụ").font(Paper.title(22))
-            Text("iPhone hiện màn hình PC, chạm để điều khiển. Trên PC bật engine host ở trang Hiệu năng.")
-                .font(.subheadline)
-                .foregroundColor(Paper.ink2)
+            Text("Màn hình phụ").font(Glass.title(22))
+            if session.cableOffered {
+                Button {
+                    session.useCable()
+                } label: {
+                    HStack {
+                        Image(systemName: "cable.connector")
+                        Text("PC qua cáp USB")
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundColor(Glass.text3)
+                    }
+                }
+                .buttonStyle(GlassButton(primary: true))
+            }
             if discovery.pcs.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView()
-                    Text("Đang tìm PC trong mạng…").foregroundColor(Paper.ink3)
+                    Text("Đang tìm PC trong mạng…").foregroundColor(Glass.text3)
                 }
+                Text("Trên PC bật engine host ở trang Hiệu năng. Cắm cáp USB thì PC tự nối, không cần Wi‑Fi (PC cần iTunes hoặc Apple Devices).")
+                    .font(.footnote)
+                    .foregroundColor(Glass.text3)
             }
             ForEach(discovery.pcs) { pc in
                 Button {
@@ -63,10 +69,10 @@ struct ContentView: View {
                         Image(systemName: "desktopcomputer")
                         Text(pc.name)
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundColor(Paper.ink3)
+                        Image(systemName: "chevron.right").foregroundColor(Glass.text3)
                     }
                 }
-                .buttonStyle(PaperButton())
+                .buttonStyle(GlassButton())
             }
             HStack {
                 TextField("Địa chỉ PC, ví dụ 192.168.1.10", text: $manualHost)
@@ -74,29 +80,30 @@ struct ContentView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .padding(10)
-                    .background(RoundedRectangle(cornerRadius: 10).stroke(Paper.ink.opacity(0.3)))
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Glass.fill))
                 Button("Kết nối") { connectManual() }
-                    .buttonStyle(PaperButton(primary: true))
+                    .buttonStyle(GlassButton(primary: true))
                     .disabled(manualHost.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
-        .paperCard()
+        .glassCard(metal: true)
     }
 
     private var mirrorCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Phát màn hình lên PC").font(Paper.title(22))
-            Text("Trên PC chạy hs-engine mirror, rồi bấm nút dưới và chọn Bắt đầu phát. iPhone tự tìm PC.")
+            Text("Phát màn hình lên PC").font(Glass.title(22))
+            Text("Trên PC chạy hs-engine mirror.")
                 .font(.subheadline)
-                .foregroundColor(Paper.ink2)
+                .foregroundColor(Glass.text2)
             HStack(spacing: 12) {
                 BroadcastPicker()
                     .frame(width: 52, height: 52)
-                    .background(Circle().fill(Paper.mark))
+                    .background(Circle().fill(Color.white).overlay(Circle().strokeBorder(Glass.metal, lineWidth: 3)))
+                    .shadow(color: .black.opacity(0.15), radius: 6, x: 0, y: 3)
                 Text("Bắt đầu / dừng phát").font(.body.weight(.semibold))
             }
         }
-        .paperCard()
+        .glassCard()
     }
 
     private func connectManual() {

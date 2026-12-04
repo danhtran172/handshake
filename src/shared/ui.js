@@ -1,4 +1,4 @@
-// UI pieces shared by the PC window and the iPhone client, so both render the same controls
+// UI pieces shared by the PC window and the phone client, so both render the same controls
 // from the same synced state.
 
 (function (root) {
@@ -6,7 +6,6 @@
     {
       key: "quality",
       label: "Chất lượng hình",
-      hint: "Mượt = ít băng thông, Nét = chữ rõ",
       options: [
         ["smooth", "Mượt"],
         ["balanced", "Cân bằng"],
@@ -20,12 +19,29 @@
         [15, "15"],
         [30, "30"],
         [60, "60"],
+        [90, "90"],
+        [120, "120"],
+      ],
+    },
+    {
+      key: "saver",
+      label: "Tiết kiệm pin",
+      options: [
+        [true, "Bật"],
+        [false, "Tắt"],
+      ],
+    },
+    {
+      key: "keepAwake",
+      label: "Giữ màn hình điện thoại sáng",
+      options: [
+        [true, "Bật"],
+        [false, "Tắt"],
       ],
     },
     {
       key: "touchMode",
-      label: "Chạm trên iPhone",
-      hint: "Chạm = bấm đúng chỗ, Bàn di = điều khiển con trỏ",
+      label: "Chạm trên điện thoại",
       options: [
         ["touch", "Chạm"],
         ["trackpad", "Bàn di"],
@@ -34,20 +50,20 @@
     {
       key: "transport",
       label: "Đường truyền",
-      hint: "WebRTC độ trễ thấp, JPEG tương thích mọi máy",
       options: [
         ["auto", "Tự động"],
         ["webrtc", "WebRTC"],
+        ["stream", "H.264 TCP"],
         ["jpeg", "JPEG"],
       ],
     },
     {
-      key: "paperTone",
-      label: "Màu giấy",
+      key: "theme",
+      label: "Giao diện",
       options: [
-        ["cream", "Kem"],
-        ["white", "Trắng"],
-        ["kraft", "Kraft"],
+        ["silver", "Bạc"],
+        ["champagne", "Champagne"],
+        ["titanium", "Titan"],
       ],
     },
   ];
@@ -84,7 +100,7 @@
       segs[s.key] = seg;
       container.append(
         el("div", { class: "field" }, [
-          el("label", {}, [document.createTextNode(s.label), s.hint ? el("span", { class: "hint", text: s.hint }) : null]),
+          el("label", { text: s.label }),
           seg,
         ])
       );
@@ -125,8 +141,8 @@
     toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
-  function applyTone(settings) {
-    document.documentElement.dataset.tone = settings.paperTone;
+  function applyTheme(settings) {
+    document.documentElement.dataset.theme = settings.theme;
   }
 
   const STATUS_TEXT = {
@@ -139,10 +155,12 @@
   function sessionPill(pill, session) {
     const cls = { idle: "", connecting: "warn", live: "live", error: "bad" }[session.status] || "";
     pill.className = "pill " + cls;
-    const what = session.mode === "display" ? "Màn hình phụ · " : session.mode === "mirror" ? "iPhone → PC · " : "";
+    const what = session.mode === "display" ? "Màn hình phụ · " : session.mode === "mirror" ? "Điện thoại → PC · " : "";
     pill.innerHTML = '<span class="dot"></span>';
     pill.append(document.createTextNode(what + (STATUS_TEXT[session.status] || session.status)));
   }
+
+  const TRANSPORT_TEXT = { webrtc: "WebRTC", stream: "H.264 TCP", jpeg: "JPEG" };
 
   function formatStats(stats, transport) {
     const parts = [];
@@ -150,9 +168,11 @@
     parts.push(`${stats.fps || 0} fps`);
     parts.push(stats.kbps >= 1000 ? `${(stats.kbps / 1000).toFixed(1)} Mbit/s` : `${stats.kbps || 0} kbit/s`);
     if (stats.rttMs) parts.push(`${stats.rttMs} ms`);
-    if (transport) parts.push(transport === "webrtc" ? "WebRTC" : "JPEG");
+    if (transport) parts.push(TRANSPORT_TEXT[transport] || transport);
+    if (stats.idle) parts.push("đứng yên, giảm fps");
+    if (stats.level) parts.push(`mạng yếu, hạ chất lượng ${stats.level}/3`);
     return parts.join(" · ");
   }
 
-  root.HandshakeUI = { SETTING_UI, el, settingsPanel, changedSettings, flash, toast, applyTone, sessionPill, formatStats, STATUS_TEXT };
+  root.HandshakeUI = { SETTING_UI, el, settingsPanel, changedSettings, flash, toast, applyTheme, sessionPill, formatStats, STATUS_TEXT };
 })(typeof self !== "undefined" ? self : this);

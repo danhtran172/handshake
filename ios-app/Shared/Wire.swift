@@ -18,6 +18,9 @@ enum Wire {
     static let maxMessage = 8 * 1024 * 1024
     static let hostPort: UInt16 = 7430     // hs-engine host: PC screen to the iPhone
     static let mirrorPort: UInt16 = 7432   // hs-engine mirror: iPhone screen to the PC
+    // USB cable (usbmux): the PC dials these on the phone and bridges them to the two ports above
+    static let usbHostPort: UInt16 = 7440   // app (second screen)
+    static let usbMirrorPort: UInt16 = 7441 // broadcast extension
     static let hostService = "_handshake._tcp"
     static let mirrorService = "_hs-mirror._tcp"
 }
